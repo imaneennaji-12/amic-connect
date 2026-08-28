@@ -1,0 +1,76 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: amic-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - amic-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U amic_user -d amic_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./amic-backend
+      dockerfile: Dockerfile
+    container_name: amic-backend
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    env_file:
+      - ./amic-backend/.env
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./amic-backend:/app
+    networks:
+      - amic-network
+  # ==========================================
+  # React + Vite Frontend
+  # ==========================================
+  frontend:
+    build:
+      context: ./amic-frontend
+      dockerfile: Dockerfile
+
+    container_name: amic-frontend
+    restart: unless-stopped
+
+    ports:
+      - "5173:5173"
+
+    depends_on:
+      - backend
+
+    volumes:
+      - ./amic-frontend:/app
+      - /app/node_modules
+
+    networks:
+      - amic-network
+
+# ==========================================
+# Volumes
+# ==========================================
+volumes:
+  postgres_data:
+
+# ==========================================
+# Network
+# ==========================================
+networks:
+  amic-network:
+    driver: bridge

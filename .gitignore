@@ -1,0 +1,17 @@
+# Variables d'environnement
+.env
+amic-backend/.env
+amic-frontend/.env
+
+# Python
+venv/
+__pycache__/
+*.pyc
+
+# Node
+node_modules/
+amic-frontend/node_modules/
+amic-frontend/dist/
+
+# Docker
+postgres_data/
