@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, status, Response,Request
 from sqlalchemy.orm import Session
 from app.core.limiter import limiter
-
+from app.core.config import settings
 from app.database.database import get_db
 from app.models.administrator import Administrator
 from app.schemas.auth import LoginRequest, AdminOut
@@ -40,7 +40,7 @@ def login(request: Request,payload: LoginRequest, response: Response, db: Sessio
         httponly=True,
         secure=False,       # ⚠️ mettez False pour l'instant, en local (http). On repassera à True en prod.
         samesite="lax",     # "lax" en dev, on passera à "strict" en prod
-        max_age=60 * 30,
+        max_age=settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
         path="/",
     )
 
