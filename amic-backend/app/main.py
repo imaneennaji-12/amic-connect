@@ -5,15 +5,26 @@ from slowapi.errors import RateLimitExceeded
 from app.database.database import test_database_connection
 from app.api.auth import router as auth_router
 from app.core.limiter import limiter
+from app.api.events import router as events_router
+from fastapi.staticfiles import StaticFiles
+from app.api import registrations, event_sheet
+from fastapi import BackgroundTasks
+from app.services.brevo_service import send_email
+from app.api.dashboard import router as dashboard_router
+from app.api.trainings import router as trainings_router
+from app.api import webinars
+from app.api import webinar_sheet
+from app.api import  training_sheet
+
 
 app = FastAPI(
     title="AMIC Platform API",
     version="1.0.0",
 )
+
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
-# En dev, autorise le frontend Vite. En prod, remplace "*" par le vrai domaine.
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173"],
@@ -22,8 +33,17 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-app.include_router(auth_router)
+app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
 
+app.include_router(registrations.router)
+app.include_router(event_sheet.router)
+app.include_router(auth_router)
+app.include_router(events_router)
+app.include_router(trainings_router)
+app.include_router(dashboard_router)
+app.include_router(webinars.router)
+app.include_router(training_sheet.router)
+app.include_router(webinar_sheet.router)
 
 @app.get("/")
 def root():
@@ -39,3 +59,27 @@ def health():
 def database_health():
     result = test_database_connection()
     return {"database": "ok", "test": result}
+
+
+# TEST BREVO
+@app.post("/api/test-brevo")
+def test_brevo(background_tasks: BackgroundTasks):
+    background_tasks.add_task(
+        send_email,
+        "imaneennaji67@gmail.com",
+        "Imane",
+        "Test email AMIC avec Brevo",
+        """
+        <html>
+            <body>
+                <h2>Test Brevo - AMIC</h2>
+                <p>Si tu reçois cet email, la configuration Brevo fonctionne correctement.</p>
+                <p>Plateforme AMIC</p>
+            </body>
+        </html>
+        """,
+    )
+
+    return {
+        "message": "Email de test envoyé à Brevo."
+    }

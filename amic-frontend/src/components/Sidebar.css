@@ -1,0 +1,750 @@
+:root {
+  --amic-red: #dd001f;
+  --amic-red-dark: #b40019;
+  --amic-red-deep: #990015;
+
+  --sidebar-text: rgba(255, 255, 255, 0.78);
+  --sidebar-text-active: #ffffff;
+
+  --sidebar-hover: rgba(255, 255, 255, 0.09);
+  --sidebar-active: rgba(255, 255, 255, 0.16);
+  --sidebar-border: rgba(255, 255, 255, 0.12);
+
+  --sidebar-user-bg: rgba(120, 0, 18, 0.38);
+}
+
+/* ============================================================
+   SIDEBAR
+============================================================ */
+.sidebar {
+  width: 260px;
+  flex: 0 0 260px;
+
+  position: sticky;
+  top: 0;
+
+  display: flex;
+  flex-direction: column;
+
+  box-sizing: border-box;
+
+  padding: 18px 12px 14px;
+
+  background: linear-gradient(
+    180deg,
+    var(--amic-red) 0%,
+    var(--amic-red-dark) 65%,
+    var(--amic-red-deep) 100%
+  );
+
+  color: #ffffff;
+
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+
+  overflow: hidden;
+}
+/* ============================================================
+   BRAND
+============================================================ */
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+
+  gap: 12px;
+
+  padding: 2px 8px 18px;
+
+  border-bottom: 1px solid var(--sidebar-border);
+}
+
+.sidebar-brand-logo {
+  width: 42px;
+  height: 42px;
+
+  flex: 0 0 42px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #ffffff;
+
+  border-radius: 12px;
+
+  overflow: hidden;
+}
+
+.sidebar-brand-logo img {
+  width: 34px;
+  height: auto;
+
+  display: block;
+
+  object-fit: contain;
+}
+
+.sidebar-brand-text {
+  display: flex;
+  flex-direction: column;
+
+  min-width: 0;
+}
+
+.sidebar-brand-text strong {
+  color: #ffffff;
+
+  font-size: 16px;
+  font-weight: 700;
+
+  line-height: 1.1;
+}
+
+.sidebar-brand-text span {
+  margin-top: 4px;
+
+  color: rgba(255, 255, 255, 0.72);
+
+  font-size: 11px;
+  font-weight: 500;
+
+  line-height: 1.1;
+}
+
+/* ============================================================
+   SESSION
+============================================================ */
+
+.sidebar-session {
+  display: flex;
+  align-items: center;
+
+  gap: 8px;
+
+  margin: 14px 8px 16px;
+  padding: 9px 11px;
+
+  background: var(--sidebar-user-bg);
+
+  border-radius: 8px;
+
+  color: #ffffff;
+
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.sidebar-session-dot {
+  width: 7px;
+  height: 7px;
+
+  flex: 0 0 7px;
+
+  border-radius: 50%;
+
+  background: #2dd36f;
+
+  box-shadow:
+    0 0 0 2px rgba(45, 211, 111, 0.15),
+    0 0 6px rgba(45, 211, 111, 0.25);
+}
+
+/* ============================================================
+   NAVIGATION
+============================================================ */
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+
+  gap: 3px;
+
+  flex: 1;
+}
+
+.sidebar-section-title {
+  margin: 6px 12px 8px;
+
+  color: rgba(255, 255, 255, 0.53);
+
+  font-size: 10px;
+  font-weight: 700;
+
+  letter-spacing: 0.13em;
+
+  line-height: 1;
+}
+
+.sidebar-section-analysis {
+  margin-top: 22px;
+}
+
+/* ============================================================
+   LINKS PRINCIPAUX
+============================================================ */
+
+.sidebar-link,
+.sidebar-link-toggle {
+  width: 100%;
+  min-height: 42px;
+
+  display: flex;
+  align-items: center;
+
+  gap: 11px;
+
+  padding: 0 12px;
+
+  border: 0;
+  border-radius: 8px;
+
+  box-sizing: border-box;
+
+  background: transparent;
+
+  color: var(--sidebar-text);
+
+  text-decoration: none;
+
+  font-size: 14px;
+  font-weight: 500;
+
+  cursor: pointer;
+
+  transition:
+    background 0.18s ease,
+    color 0.18s ease,
+    transform 0.18s ease;
+}
+
+.sidebar-link svg,
+.sidebar-link-toggle svg {
+  flex: 0 0 auto;
+}
+
+.sidebar-link:hover,
+.sidebar-link-toggle:hover {
+  background: var(--sidebar-hover);
+
+  color: #ffffff;
+}
+
+.sidebar-link:active,
+.sidebar-link-toggle:active {
+  transform: translateY(1px);
+}
+
+/* ============================================================
+   LINK ACTIF
+============================================================ */
+
+.sidebar-link-active {
+  background: var(--sidebar-active);
+
+  color: var(--sidebar-text-active);
+
+  box-shadow:
+    inset 3px 0 0 #ffffff,
+    0 4px 10px rgba(0, 0, 0, 0.06);
+}
+
+.sidebar-link-active:hover {
+  background: rgba(255, 255, 255, 0.19);
+}
+
+/* ============================================================
+   CHEVRON
+============================================================ */
+
+.sidebar-chevron {
+  margin-left: auto;
+
+  transition: transform 0.2s ease;
+}
+
+.sidebar-chevron-open {
+  transform: rotate(180deg);
+}
+
+/* ============================================================
+   SOUS-MENU ACTIVITÉS
+============================================================ */
+
+.sidebar-submenu {
+  display: flex;
+  flex-direction: column;
+
+  gap: 3px;
+
+  margin-top: 3px;
+  margin-left: 18px;
+
+  padding-left: 12px;
+
+  border-left: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.sidebar-sublink {
+  min-height: 37px;
+
+  display: flex;
+  align-items: center;
+
+  gap: 9px;
+
+  padding: 0 10px;
+
+  border-radius: 7px;
+
+  color: rgba(255, 255, 255, 0.69);
+
+  text-decoration: none;
+
+  font-size: 13px;
+  font-weight: 500;
+
+  transition:
+    background 0.18s ease,
+    color 0.18s ease,
+    transform 0.18s ease;
+}
+
+.sidebar-sublink svg {
+  flex: 0 0 auto;
+}
+
+.sidebar-sublink:hover {
+  background: rgba(255, 255, 255, 0.08);
+
+  color: #ffffff;
+}
+
+.sidebar-sublink:active {
+  transform: translateY(1px);
+}
+
+.sidebar-sublink-active {
+  background: rgba(255, 255, 255, 0.14);
+
+  color: #ffffff;
+
+  font-weight: 600;
+}
+
+.sidebar-sublink-active:hover {
+  background: rgba(255, 255, 255, 0.17);
+}
+
+/* ============================================================
+   UTILISATION DU BOUTON ACTIVITÉS
+============================================================ */
+
+.sidebar-link-toggle {
+  appearance: none;
+
+  text-align: left;
+
+  font-family: inherit;
+}
+
+/* ============================================================
+   BLOC ADMINISTRATEUR
+============================================================ */
+
+.sidebar-user {
+  display: flex;
+  align-items: center;
+
+  gap: 10px;
+
+  margin-top: 16px;
+  padding: 10px 9px;
+
+  background: var(--sidebar-user-bg);
+
+  border: 1px solid rgba(255, 255, 255, 0.05);
+
+  border-radius: 10px;
+
+  box-sizing: border-box;
+}
+
+.sidebar-user-avatar {
+  width: 38px;
+  height: 38px;
+
+  flex: 0 0 38px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 50%;
+
+  background: #ffffff;
+
+  color: var(--amic-red);
+
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.sidebar-user-info {
+  display: flex;
+  flex-direction: column;
+
+  min-width: 0;
+}
+
+.sidebar-user-info strong {
+  color: #ffffff;
+
+  font-size: 12px;
+  font-weight: 600;
+
+  line-height: 1.2;
+
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sidebar-user-info span {
+  margin-top: 3px;
+
+  color: rgba(255, 255, 255, 0.61);
+
+  font-size: 10px;
+
+  line-height: 1.2;
+}
+
+/* ============================================================
+   SCROLLBAR
+============================================================ */
+
+.sidebar::-webkit-scrollbar {
+  width: 5px;
+}
+
+.sidebar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sidebar::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+
+  border-radius: 10px;
+}
+
+.sidebar::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.3);
+}
+
+/* ============================================================
+   RESPONSIVE
+============================================================ */
+
+@media (max-width: 900px) {
+  .sidebar {
+    width: 230px;
+    flex-basis: 230px;
+  }
+
+  .sidebar-link,
+  .sidebar-link-toggle {
+    font-size: 13px;
+  }
+
+  .sidebar-sublink {
+    font-size: 12px;
+  }
+}
+/* ============================================================
+   BLOC ADMINISTRATEUR
+============================================================ */
+
+.sidebar-user-wrapper {
+  position: relative;
+  margin-top: 16px;
+}
+
+.sidebar-user {
+  width: 100%;
+
+  display: flex;
+  align-items: center;
+
+  gap: 10px;
+
+  padding: 10px 9px;
+
+  background: var(--sidebar-user-bg);
+
+  border: 1px solid rgba(255, 255, 255, 0.06);
+
+  border-radius: 10px;
+
+  color: #ffffff;
+
+  text-align: left;
+
+  cursor: pointer;
+
+  box-sizing: border-box;
+
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease;
+}
+
+.sidebar-user:hover,
+.sidebar-user-open {
+  background: rgba(120, 0, 18, 0.55);
+
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+.sidebar-user-avatar {
+  width: 38px;
+  height: 38px;
+
+  flex: 0 0 38px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 50%;
+
+  background: #ffffff;
+
+  color: var(--amic-red);
+
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.sidebar-user-info {
+  display: flex;
+  flex-direction: column;
+
+  min-width: 0;
+
+  flex: 1;
+}
+
+.sidebar-user-info strong {
+  color: #ffffff;
+
+  font-size: 12px;
+  font-weight: 600;
+
+  line-height: 1.2;
+
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sidebar-user-info span {
+  margin-top: 3px;
+
+  color: rgba(255, 255, 255, 0.61);
+
+  font-size: 10px;
+
+  line-height: 1.2;
+}
+
+.sidebar-user-chevron {
+  flex: 0 0 auto;
+
+  color: rgba(255, 255, 255, 0.7);
+
+  transition: transform 0.2s ease;
+}
+
+.sidebar-user-chevron-open {
+  transform: rotate(180deg);
+}
+
+/* ============================================================
+   MENU DE DÉCONNEXION
+============================================================ */
+
+.sidebar-user-menu {
+  position: absolute;
+
+  left: 0;
+  right: 0;
+
+  bottom: calc(100% + 8px);
+
+  padding: 6px;
+
+  background: #ffffff;
+
+  border-radius: 10px;
+
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+
+  z-index: 100;
+}
+
+.sidebar-logout-button {
+  width: 100%;
+
+  display: flex;
+  align-items: center;
+
+  gap: 9px;
+
+  padding: 10px 11px;
+
+  border: none;
+
+  border-radius: 7px;
+
+  background: transparent;
+
+  color: var(--amic-red);
+
+  font-family: inherit;
+
+  font-size: 13px;
+  font-weight: 600;
+
+  text-align: left;
+
+  cursor: pointer;
+
+  transition:
+    background 0.18s ease,
+    color 0.18s ease;
+}
+
+.sidebar-logout-button:hover {
+  background: #fef3f2;
+
+  color: var(--amic-red-dark);
+}
+/* ============================================================
+   SIDEBAR COLLAPSIBLE
+============================================================ */
+
+.sidebar {
+  position: relative;
+  width: 260px;
+  flex: 0 0 260px;
+
+  transition:
+    width 0.25s ease,
+    flex-basis 0.25s ease;
+}
+
+.sidebar-collapsed {
+  width: 76px;
+  flex-basis: 76px;
+}
+
+/* ============================================================
+   BOUTON COLLAPSE
+============================================================ */
+
+.sidebar-collapse-btn {
+  position: absolute;
+  top: 520px;
+  right: 10px;
+
+  width: 32px;
+  height: 32px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  margin: 0;
+  padding: 0;
+
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 8px;
+
+  background: rgba(255, 255, 255, 0.08);
+
+  color: rgba(255, 255, 255, 0.9);
+
+  cursor: pointer;
+
+  z-index: 20;
+
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease,
+    transform 0.18s ease;
+}
+
+.sidebar-collapse-btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+.sidebar-collapse-btn:active {
+  transform: scale(0.95);
+}
+
+/* ============================================================
+   MODE COLLAPSED
+============================================================ */
+
+.sidebar-collapsed .sidebar-collapse-btn {
+  top: 520px;
+  right: 10px;
+}
+
+/* ============================================================
+   BRAND EN MODE COLLAPSE
+============================================================ */
+
+.sidebar-collapsed .sidebar-brand {
+  justify-content: center;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.sidebar-collapsed .sidebar-brand-logo {
+  width: 42px;
+  height: 42px;
+}
+
+/* ============================================================
+   NAVIGATION EN MODE COLLAPSE
+============================================================ */
+
+.sidebar-collapsed .sidebar-link,
+.sidebar-collapsed .sidebar-link-toggle {
+  justify-content: center;
+  gap: 0;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.sidebar-collapsed .sidebar-link-active {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+
+/* ============================================================
+   ADMIN EN MODE COLLAPSE
+============================================================ */
+
+.sidebar-collapsed .sidebar-user {
+  justify-content: center;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.sidebar-collapsed .sidebar-user-avatar {
+  width: 38px;
+  height: 38px;
+}

@@ -1,17 +1,80 @@
-# Variables d'environnement
+
+# ==============================
+# ENVIRONNEMENT ET SECRETS
+# ==============================
 .env
-amic-backend/.env
-amic-frontend/.env
+.env.*
+!.env.example
 
-# Python
-venv/
+# ==============================
+# PYTHON / FASTAPI
+# ==============================
 __pycache__/
-*.pyc
+*.py[cod]
+*.pyo
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
 
-# Node
+# ==============================
+# NODE / REACT / VITE
+# ==============================
 node_modules/
-amic-frontend/node_modules/
-amic-frontend/dist/
+dist/
+dist-ssr/
+*.local
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
 
-# Docker
+# ==============================
+# BASES DE DONNEES ET SAUVEGARDES
+# ==============================
+*.db
+*.sqlite
+*.sqlite3
+backup*.sql
+*.dump
+
+# ==============================
+# FICHIERS GENERES
+# ==============================
+*.log
+amic-backend/reports/*
+!amic-backend/reports/.gitkeep
+
+# ==============================
+# FICHIERS UPLOADES
+# ==============================
+amic-backend/uploads/*
+!amic-backend/uploads/.gitkeep
+
+# ==============================
+# DOCKER
+# ==============================
 postgres_data/
+
+# ==============================
+# EDITEURS
+# ==============================
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+*.code-workspace
+
+# ==============================
+# SYSTEME
+# ==============================
+.DS_Store
+Thumbs.db

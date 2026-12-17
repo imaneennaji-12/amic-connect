@@ -19,8 +19,11 @@ export function AuthProvider({ children }) {
   };
 
   const logout = async () => {
-    await logoutApi();
-    setAdmin(null);
+    try {
+      await logoutApi();
+    } finally {
+      setAdmin(null);
+    }
   };
 
   return (

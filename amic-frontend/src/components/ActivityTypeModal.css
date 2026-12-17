@@ -1,0 +1,123 @@
+.activity-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(16, 24, 40, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: 1rem;
+}
+
+.activity-modal {
+  background: #fff;
+  border-radius: 12px;
+  width: 100%;
+  max-width: 480px;
+  box-shadow: 0 8px 24px rgba(16, 24, 40, 0.15);
+}
+
+.activity-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid #eaecf0;
+}
+
+.activity-modal-header h2 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--amic-navy, #101828);
+  margin: 0;
+}
+
+.activity-modal-close {
+  border: none;
+  background: transparent;
+  color: #667085;
+  cursor: pointer;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.activity-modal-close:hover {
+  background: #f9fafb;
+}
+
+.activity-modal-options {
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.activity-modal-option {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid #eaecf0;
+  border-radius: 10px;
+  background: #fff;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+
+.activity-modal-option:hover:not(:disabled) {
+  border-color: var(--amic-red, #dd001f);
+  background: #fef3f2;
+}
+
+.activity-modal-option-disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.activity-modal-option-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  background: #fef3f2;
+  color: var(--amic-red, #dd001f);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.activity-modal-option-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.activity-modal-option-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--amic-navy, #101828);
+}
+
+.activity-modal-option-desc {
+  font-size: 0.78rem;
+  color: #98a2b3;
+}
+
+.activity-modal-badge {
+  font-size: 0.65rem;
+  font-weight: 600;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  background: #f2f4f7;
+  color: #667085;
+}

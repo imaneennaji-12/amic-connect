@@ -5,9 +5,6 @@ from jose import jwt, JWTError
 
 from app.core.config import settings
 
-# bcrypt tronque silencieusement au-delà de 72 octets ; on refuse plutôt
-# que de tronquer, pour ne jamais valider "involontairement" un mot de
-# passe plus long comme s'il était correct.
 MAX_PASSWORD_BYTES = 72
 
 

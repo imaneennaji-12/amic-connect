@@ -50,18 +50,32 @@
   }
 }
 
+html,
 body {
+  width: 100%;
+  max-width: 100%;
   margin: 0;
+  padding: 0;
+  overflow-x: hidden;
 }
 
 #root {
+  width: 100%;
   max-width: 100%;
-  margin: 0 auto;
+  min-height: 100svh;
+  margin: 0;
+  padding: 0;
   text-align: center;
   border-inline: 1px solid var(--border);
-  min-height: 100svh;
   display: flex;
   flex-direction: column;
+  box-sizing: border-box;
+  overflow-x: hidden;
+}
+
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 

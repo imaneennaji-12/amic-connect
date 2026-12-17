@@ -1,0 +1,1597 @@
+.training-create {
+  width: 100%;
+  max-width: 720px;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+.training-create *,
+.training-create *::before,
+.training-create *::after {
+  box-sizing: border-box;
+}
+
+/* =========================================================
+   FIL D'ARIANE
+========================================================= */
+
+.training-create-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 1.25rem;
+}
+
+.training-create-breadcrumb .breadcrumb-back {
+  border: none;
+  background: transparent;
+  color: #667085;
+  font-size: 0.85rem;
+  cursor: pointer;
+  padding: 0;
+}
+
+.training-create-breadcrumb .breadcrumb-back:hover {
+  color: var(--amic-red, #dd001f);
+}
+
+.training-create-breadcrumb > span {
+  color: #d0d5dd;
+}
+
+.training-create-breadcrumb h1 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--amic-navy, #101828);
+  margin: 0;
+  text-align: left;
+}
+
+/* =========================================================
+   WIZARD
+========================================================= */
+
+.wizard-tabs {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+
+  width: 100%;
+  max-width: 100%;
+
+  overflow-x: auto;
+  overflow-y: hidden;
+
+  margin-bottom: 1.5rem;
+  padding-bottom: 0.5rem;
+}
+
+.wizard-tab-item {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-shrink: 0;
+}
+
+.wizard-tab {
+  padding: 0.5rem 1rem;
+
+  border: 1px solid #eaecf0;
+  border-radius: 999px;
+
+  background: #fff;
+  color: #667085;
+
+  font-size: 0.8rem;
+  font-weight: 600;
+
+  cursor: pointer;
+  white-space: nowrap;
+
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.wizard-tab:hover {
+  border-color: #d0d5dd;
+  color: var(--amic-navy, #101828);
+}
+
+.wizard-tab-active {
+  background: var(--amic-red, #dd001f);
+  border-color: var(--amic-red, #dd001f);
+  color: #fff;
+
+  box-shadow: 0 2px 6px rgba(221, 0, 31, 0.2);
+}
+
+.wizard-tab-done {
+  background: #d1fadf;
+  border-color: #d1fadf;
+  color: #067647;
+}
+
+.wizard-tab-separator {
+  color: #d0d5dd;
+  flex-shrink: 0;
+}
+
+/* =========================================================
+   SECTION PRINCIPALE
+========================================================= */
+
+.training-form-section {
+  width: 100%;
+  min-width: 0;
+
+  background: #fff;
+
+  border: 1px solid #eaecf0;
+  border-radius: 12px;
+
+  padding: 1.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.training-form-section h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+
+  margin: 0 0 1.5rem;
+  padding-bottom: 0.75rem;
+
+  border-bottom: 2px solid var(--amic-red, #dd001f);
+
+  color: var(--amic-navy, #101828);
+
+  font-size: 1.05rem;
+  font-weight: 700;
+
+  text-align: left;
+}
+
+.training-form-section h2 svg {
+  color: var(--amic-red, #dd001f);
+  flex-shrink: 0;
+}
+
+/* =========================================================
+   FORMULAIRE
+========================================================= */
+
+.training-form-group {
+  width: 100%;
+  min-width: 0;
+
+  margin-bottom: 1rem;
+
+  text-align: left;
+}
+
+.training-form-group label {
+  display: block;
+
+  width: 100%;
+
+  margin-bottom: 0.4rem;
+
+  color: var(--amic-navy, #101828);
+
+  font-size: 0.8rem;
+  font-weight: 600;
+
+  text-align: left;
+}
+
+.training-form-group input,
+.training-form-group textarea,
+.training-form-group select {
+  display: block;
+
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+
+  box-sizing: border-box;
+
+  padding: 0.55rem 0.75rem;
+
+  border: 1px solid #d0d5dd;
+  border-radius: 8px;
+
+  outline: none;
+
+  background: #fff;
+  color: var(--amic-navy, #101828);
+
+  font-family: inherit;
+  font-size: 0.875rem;
+
+  text-align: left;
+
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.training-form-group input::placeholder,
+.training-form-group textarea::placeholder {
+  color: #98a2b3;
+  opacity: 1;
+}
+
+.training-form-group input:focus,
+.training-form-group textarea:focus,
+.training-form-group select:focus {
+  border-color: var(--amic-red, #dd001f);
+
+  box-shadow: 0 0 0 3px rgba(221, 0, 31, 0.1);
+}
+
+.training-form-group textarea {
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.training-form-group select {
+  cursor: pointer;
+}
+
+/* =========================================================
+   LIGNES DE FORMULAIRE
+========================================================= */
+
+.training-form-row {
+  display: grid;
+
+  grid-template-columns: 1fr 1fr;
+
+  gap: 1rem;
+
+  width: 100%;
+  min-width: 0;
+}
+
+/* =========================================================
+   IMAGE DE COUVERTURE
+========================================================= */
+
+.training-image-upload {
+  position: relative;
+
+  width: 100%;
+  height: 160px;
+
+  border: 1.5px dashed #d0d5dd;
+  border-radius: 10px;
+
+  background: #fafafa;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  gap: 0.5rem;
+
+  color: #98a2b3;
+
+  cursor: pointer;
+
+  overflow: hidden;
+
+  text-align: center;
+
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+
+.training-image-upload:hover {
+  border-color: var(--amic-red, #dd001f);
+  background: #fef3f2;
+}
+
+.training-image-upload > svg {
+  color: #98a2b3;
+  flex-shrink: 0;
+}
+
+.training-image-upload > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+
+  text-align: center;
+}
+
+.training-image-upload strong {
+  color: #667085;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.training-image-upload span {
+  color: #98a2b3;
+  font-size: 0.75rem;
+  text-align: center;
+}
+
+.training-image-preview {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+}
+
+.training-image-file {
+  position: absolute;
+
+  width: 1px;
+  height: 1px;
+
+  opacity: 0;
+
+  overflow: hidden;
+
+  pointer-events: none;
+}
+
+/* =========================================================
+   SÉPARATEUR
+========================================================= */
+
+.training-divider {
+  margin: 1.5rem 0 1rem;
+  padding-top: 1rem;
+
+  border-top: 1px solid #eaecf0;
+
+  color: #98a2b3;
+
+  font-size: 0.72rem;
+  font-weight: 700;
+
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+
+  text-align: left;
+}
+
+/* =========================================================
+   FORMATION PAYANTE
+========================================================= */
+
+.training-paid-info {
+  width: 100%;
+
+  padding: 1rem;
+
+  margin-bottom: 1rem;
+
+  border: 1px solid #eaecf0;
+  border-radius: 10px;
+
+  background: #f9fafb;
+
+  text-align: left;
+}
+
+.training-paid-badge {
+  display: inline-flex;
+  align-items: center;
+
+  padding: 0.35rem 0.75rem;
+
+  border-radius: 999px;
+
+  background: #fee4e2;
+  color: #b42318;
+
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.training-paid-info p {
+  margin: 0.6rem 0 0;
+
+  color: #667085;
+
+  font-size: 0.8rem;
+  line-height: 1.5;
+
+  text-align: left;
+}
+
+/* =========================================================
+   INDICATION
+========================================================= */
+
+.training-step-hint {
+  margin: 0 0 1rem;
+
+  color: #667085;
+
+  font-size: 0.8rem;
+  line-height: 1.5;
+
+  text-align: left;
+}
+
+/* =========================================================
+   PLACEHOLDER
+========================================================= */
+
+.training-placeholder {
+  padding: 3rem 1rem;
+
+  color: #667085;
+
+  font-size: 0.85rem;
+
+  text-align: center;
+}
+
+/* =========================================================
+   PROGRAMME
+========================================================= */
+
+.training-program-list {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.training-program-header,
+.training-program-row {
+  display: grid;
+
+  grid-template-columns:
+    120px
+    100px
+    minmax(220px, 1fr)
+    40px;
+
+  gap: 0.6rem;
+
+  align-items: center;
+
+  min-width: 620px;
+}
+
+.training-program-header {
+  margin-bottom: 0.5rem;
+  padding: 0 0.25rem;
+}
+
+.training-program-header span {
+  color: #667085;
+
+  font-size: 0.72rem;
+  font-weight: 700;
+
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+
+  text-align: left;
+}
+
+.training-program-row {
+  margin-bottom: 0.6rem;
+}
+
+.training-program-row input {
+  width: 100%;
+  min-width: 0;
+
+  box-sizing: border-box;
+
+  padding: 0.55rem 0.7rem;
+
+  border: 1px solid #d0d5dd;
+  border-radius: 8px;
+
+  background: #fff;
+
+  color: var(--amic-navy, #101828);
+
+  font-family: inherit;
+  font-size: 0.85rem;
+
+  outline: none;
+
+  text-align: left;
+}
+
+.training-program-row input:focus {
+  border-color: var(--amic-red, #dd001f);
+
+  box-shadow: 0 0 0 3px rgba(221, 0, 31, 0.1);
+}
+
+.training-program-remove {
+  width: 34px;
+  height: 34px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 0;
+
+  border: none;
+  border-radius: 8px;
+
+  background: transparent;
+  color: #98a2b3;
+
+  font-size: 1.25rem;
+  line-height: 1;
+
+  cursor: pointer;
+}
+
+.training-program-remove:hover {
+  background: #fef3f2;
+  color: #b42318;
+}
+
+.training-add-session {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  margin-top: 0.4rem;
+
+  padding: 0.6rem 0.9rem;
+
+  border: 1.5px dashed #d0d5dd;
+  border-radius: 8px;
+
+  background: transparent;
+
+  color: #667085;
+
+  font-size: 0.82rem;
+  font-weight: 600;
+
+  cursor: pointer;
+}
+
+.training-add-session:hover {
+  border-color: var(--amic-red, #dd001f);
+
+  color: var(--amic-red, #dd001f);
+
+  background: #fef3f2;
+}
+
+.training-program-description {
+  margin-top: 1.5rem;
+}
+
+/* =========================================================
+   FORMATEURS / INTERVENANTS
+========================================================= */
+
+.training-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 1rem;
+
+  margin-bottom: 1.5rem;
+}
+
+.training-section-header > div {
+  min-width: 0;
+}
+
+.training-section-header h3 {
+  margin: 0 0 0.3rem;
+
+  color: var(--amic-navy, #101828);
+
+  font-size: 1rem;
+  font-weight: 700;
+
+  text-align: left;
+}
+
+.training-section-header p {
+  margin: 0;
+
+  color: #667085;
+
+  font-size: 0.8rem;
+  line-height: 1.5;
+
+  text-align: left;
+}
+
+.training-add-person {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 0.35rem;
+
+  flex-shrink: 0;
+
+  padding: 0.55rem 0.9rem;
+
+  border: 1px solid var(--amic-red, #dd001f);
+  border-radius: 8px;
+
+  background: #fff;
+  color: var(--amic-red, #dd001f);
+
+  font-size: 0.8rem;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  white-space: nowrap;
+}
+
+.training-add-person:hover {
+  background: #fef3f2;
+}
+
+.training-speakers-empty {
+  min-height: 220px;
+
+  display: flex;
+  flex-direction: column;
+
+  align-items: center;
+  justify-content: center;
+
+  gap: 0.5rem;
+
+  padding: 1.5rem;
+
+  border: 1px dashed #d0d5dd;
+  border-radius: 10px;
+
+  background: #fafafa;
+
+  color: #98a2b3;
+
+  text-align: center;
+}
+
+.training-speakers-empty svg {
+  color: #98a2b3;
+  margin-bottom: 0.25rem;
+}
+
+.training-speakers-empty strong {
+  color: #667085;
+
+  font-size: 0.9rem;
+}
+
+.training-speakers-empty span {
+  max-width: 420px;
+
+  color: #98a2b3;
+
+  font-size: 0.78rem;
+  line-height: 1.5;
+
+  text-align: center;
+}
+
+/* =========================================================
+   INSCRIPTION
+========================================================= */
+
+.training-registration-info {
+  display: flex;
+  align-items: center;
+
+  gap: 0.75rem;
+
+  padding: 1rem;
+
+  margin-bottom: 1.25rem;
+
+  border: 1px solid #eaecf0;
+  border-radius: 10px;
+
+  background: #f9fafb;
+}
+
+.training-registration-icon {
+  width: 32px;
+  height: 32px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  border-radius: 50%;
+
+  background: #d1fadf;
+  color: #067647;
+
+  font-weight: 700;
+}
+
+.training-registration-info > div:last-child {
+  display: flex;
+  flex-direction: column;
+
+  gap: 0.2rem;
+
+  min-width: 0;
+}
+
+.training-registration-info strong {
+  color: var(--amic-navy, #101828);
+
+  font-size: 0.85rem;
+
+  text-align: left;
+}
+
+.training-registration-info span {
+  color: #667085;
+
+  font-size: 0.78rem;
+
+  text-align: left;
+}
+
+/* TABLEAU */
+
+.training-registration-table {
+  width: 100%;
+
+  border: 1px solid #eaecf0;
+  border-radius: 10px;
+
+  overflow: hidden;
+}
+
+.training-registration-row {
+  display: grid;
+
+  grid-template-columns: 1fr 120px 130px;
+
+  align-items: center;
+
+  gap: 1rem;
+
+  padding: 0.85rem 1rem;
+
+  border-bottom: 1px solid #eaecf0;
+}
+
+.training-registration-row:last-child {
+  border-bottom: none;
+}
+
+.training-registration-header {
+  background: #f9fafb;
+}
+
+.training-registration-header span {
+  color: #667085;
+
+  font-size: 0.72rem;
+  font-weight: 700;
+
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+
+  text-align: left;
+}
+
+.training-registration-label {
+  color: var(--amic-navy, #101828);
+
+  font-size: 0.85rem;
+  font-weight: 600;
+
+  text-align: left;
+}
+
+.training-registration-type {
+  color: #667085;
+
+  font-size: 0.78rem;
+
+  text-align: left;
+}
+
+.training-registration-required,
+.training-registration-optional {
+  display: inline-flex;
+
+  width: fit-content;
+
+  padding: 0.25rem 0.65rem;
+
+  border-radius: 999px;
+
+  font-size: 0.72rem;
+  font-weight: 600;
+
+  white-space: nowrap;
+}
+
+.training-registration-required {
+  background: #fee4e2;
+  color: #b42318;
+}
+
+.training-registration-optional {
+  background: #f2f4f7;
+  color: #667085;
+}
+
+/* NOTE PAIEMENT */
+
+.training-registration-note {
+  margin-top: 1.25rem;
+
+  padding: 1rem;
+
+  border: 1px solid #fecdca;
+  border-radius: 10px;
+
+  background: #fef3f2;
+
+  text-align: left;
+}
+
+.training-registration-note strong {
+  display: block;
+
+  margin-bottom: 0.35rem;
+
+  color: #b42318;
+
+  font-size: 0.82rem;
+
+  text-align: left;
+}
+
+.training-registration-note p {
+  margin: 0;
+
+  color: #667085;
+
+  font-size: 0.78rem;
+  line-height: 1.5;
+
+  text-align: left;
+}
+
+/* =========================================================
+   RÉCAPITULATIF
+========================================================= */
+
+.training-review-intro {
+  margin-bottom: 1.5rem;
+
+  text-align: left;
+}
+
+.training-review-intro h3 {
+  margin: 0 0 0.35rem;
+
+  color: var(--amic-navy, #101828);
+
+  font-size: 1rem;
+  font-weight: 700;
+
+  text-align: left;
+}
+
+.training-review-intro p {
+  margin: 0;
+
+  color: #667085;
+
+  font-size: 0.8rem;
+  line-height: 1.5;
+
+  text-align: left;
+}
+
+.training-review-section {
+  margin-bottom: 1.25rem;
+
+  padding: 1rem 1.1rem;
+
+  border: 1px solid #eaecf0;
+  border-radius: 10px;
+
+  background: #fff;
+}
+
+.training-review-section-title {
+  margin-bottom: 1rem;
+  padding-bottom: 0.65rem;
+
+  border-bottom: 1px solid #eaecf0;
+
+  color: var(--amic-navy, #101828);
+
+  font-size: 0.85rem;
+  font-weight: 700;
+
+  text-align: left;
+}
+
+.training-review-grid {
+  display: grid;
+
+  grid-template-columns: 1fr 1fr;
+
+  gap: 0.75rem 1rem;
+}
+
+.training-review-item {
+  min-width: 0;
+
+  padding: 0.75rem;
+
+  border-radius: 8px;
+
+  background: #f9fafb;
+
+  text-align: left;
+}
+
+.training-review-item span {
+  display: block;
+
+  margin-bottom: 0.25rem;
+
+  color: #98a2b3;
+
+  font-size: 0.7rem;
+  font-weight: 600;
+
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+
+  text-align: left;
+}
+
+.training-review-item strong {
+  display: block;
+
+  color: var(--amic-navy, #101828);
+
+  font-size: 0.82rem;
+  line-height: 1.5;
+
+  overflow-wrap: anywhere;
+
+  text-align: left;
+}
+
+.training-review-full {
+  grid-column: 1 / -1;
+}
+
+.training-review-empty {
+  padding: 1.25rem;
+
+  border: 1px dashed #d0d5dd;
+  border-radius: 8px;
+
+  background: #fafafa;
+
+  color: #98a2b3;
+
+  font-size: 0.8rem;
+
+  text-align: center;
+}
+
+.training-review-registration {
+  display: flex;
+  flex-direction: column;
+
+  gap: 0.35rem;
+
+  padding: 0.9rem;
+
+  border-radius: 8px;
+
+  background: #f9fafb;
+
+  text-align: left;
+}
+
+.training-review-registration span {
+  color: #98a2b3;
+
+  font-size: 0.7rem;
+  font-weight: 600;
+
+  text-transform: uppercase;
+
+  text-align: left;
+}
+
+.training-review-registration strong {
+  color: var(--amic-navy, #101828);
+
+  font-size: 0.82rem;
+  font-weight: 600;
+
+  text-align: left;
+}
+
+.training-review-warning {
+  padding: 1rem;
+
+  border: 1px solid #fecdca;
+  border-radius: 10px;
+
+  background: #fef3f2;
+
+  text-align: left;
+}
+
+.training-review-warning strong {
+  display: block;
+
+  margin-bottom: 0.35rem;
+
+  color: #b42318;
+
+  font-size: 0.82rem;
+
+  text-align: left;
+}
+
+.training-review-warning p {
+  margin: 0;
+
+  color: #667085;
+
+  font-size: 0.78rem;
+  line-height: 1.5;
+
+  text-align: left;
+}
+
+/* =========================================================
+   ACTIONS
+========================================================= */
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+
+  gap: 0.75rem;
+
+  width: 100%;
+}
+
+.btn-cancel,
+.btn-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 0.4rem;
+
+  padding: 0.6rem 1.2rem;
+
+  border-radius: 8px;
+
+  font-size: 0.875rem;
+
+  cursor: pointer;
+
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.btn-cancel {
+  border: 1px solid #d0d5dd;
+
+  background: #fff;
+
+  color: #344054;
+}
+
+.btn-cancel:hover {
+  background: #f9fafb;
+}
+
+.btn-submit {
+  border: none;
+
+  background: var(--amic-red, #dd001f);
+
+  color: #fff;
+
+  font-weight: 600;
+}
+
+.btn-submit:hover {
+  background: var(--amic-red-dark, #b00019);
+}
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 640px) {
+  .training-create {
+    max-width: 100%;
+  }
+
+  .training-form-section {
+    padding: 1rem;
+  }
+
+  .training-form-row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .training-section-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .training-add-person {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .training-registration-row {
+    grid-template-columns: 1fr;
+    gap: 0.4rem;
+  }
+
+  .training-registration-header {
+    display: none;
+  }
+
+  .training-review-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .training-review-full {
+    grid-column: auto;
+  }
+
+  .form-actions {
+    flex-wrap: wrap;
+  }
+
+  .btn-cancel,
+  .btn-submit {
+    flex: 1;
+  }
+}
+.training-program-empty {
+  padding: 1.5rem;
+
+  border: 1px dashed #d0d5dd;
+  border-radius: 8px;
+
+  background: #fafafa;
+
+  margin-bottom: 0.75rem;
+}
+
+.training-program-empty p {
+  margin: 0;
+
+  color: #98a2b3;
+
+  font-size: 0.8rem;
+
+  text-align: center;
+}
+/* =========================================================
+   FORMATEURS
+========================================================= */
+
+.training-speakers-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.training-speaker-card {
+  position: relative;
+
+  display: flex;
+  align-items: flex-start;
+
+  gap: 1rem;
+
+  padding: 1rem;
+
+  border: 1px solid #eaecf0;
+  border-radius: 10px;
+
+  background: #fafafa;
+}
+
+.training-speaker-remove {
+  position: absolute;
+
+  top: 0.6rem;
+  right: 0.6rem;
+
+  width: 30px;
+  height: 30px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 0;
+
+  border: none;
+  border-radius: 7px;
+
+  background: transparent;
+  color: #98a2b3;
+
+  cursor: pointer;
+}
+
+.training-speaker-remove:hover {
+  background: #fef3f2;
+  color: #b42318;
+}
+
+.training-speaker-photo {
+  width: 84px;
+  height: 84px;
+
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: 1.5px dashed #d0d5dd;
+  border-radius: 50%;
+
+  background: #fff;
+
+  color: #98a2b3;
+
+  cursor: pointer;
+
+  overflow: hidden;
+
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+
+.training-speaker-photo:hover {
+  border-color: var(--amic-red, #dd001f);
+  background: #fef3f2;
+}
+
+.training-speaker-photo img {
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+
+  display: block;
+}
+
+.training-speaker-file {
+  position: absolute;
+
+  width: 1px;
+  height: 1px;
+
+  opacity: 0;
+
+  overflow: hidden;
+
+  pointer-events: none;
+}
+
+.training-speaker-fields {
+  flex: 1;
+  min-width: 0;
+
+  padding-right: 2rem;
+}
+
+.training-speaker-fields .training-form-group {
+  margin-bottom: 0.8rem;
+}
+
+.training-speaker-fields .training-form-group:last-child {
+  margin-bottom: 0;
+}
+
+@media (max-width: 640px) {
+  .training-speaker-card {
+    flex-direction: column;
+  }
+
+  .training-speaker-fields {
+    width: 100%;
+    padding-right: 0;
+  }
+
+  .training-speaker-photo {
+    width: 72px;
+    height: 72px;
+  }
+}
+/* =========================================================
+   CHAMPS PERSONNALISÉS INSCRIPTION
+========================================================= */
+
+.training-add-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+
+  margin-top: 1rem;
+
+  padding: 0.6rem 0.9rem;
+
+  border: 1.5px dashed #d0d5dd;
+  border-radius: 8px;
+
+  background: transparent;
+  color: #667085;
+
+  font-size: 0.82rem;
+  font-weight: 600;
+
+  cursor: pointer;
+}
+
+.training-add-field:hover {
+  border-color: var(--amic-red, #dd001f);
+  background: #fef3f2;
+  color: var(--amic-red, #dd001f);
+}
+
+.training-registration-delete {
+  width: 28px;
+  height: 28px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: none;
+  border-radius: 6px;
+
+  background: transparent;
+  color: #98a2b3;
+
+  cursor: pointer;
+}
+
+.training-registration-delete:hover {
+  background: #fef3f2;
+  color: #b42318;
+}
+
+.training-custom-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+
+  margin-top: 1rem;
+}
+
+.training-custom-field {
+  display: grid;
+  grid-template-columns: 1fr 180px;
+
+  gap: 1rem;
+
+  padding: 1rem;
+
+  border: 1px solid #eaecf0;
+  border-radius: 10px;
+
+  background: #fafafa;
+}
+
+.training-custom-field .training-form-group {
+  margin-bottom: 0;
+}
+/* =========================================================
+   PROGRAMME — RÉCAPITULATIF
+========================================================= */
+
+.training-review-program {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.training-review-program-row {
+  display: grid;
+
+  grid-template-columns: 90px 80px 1fr;
+
+  gap: 0.75rem;
+
+  align-items: center;
+
+  padding: 0.75rem 0.9rem;
+
+  border: 1px solid #f2f4f7;
+  border-radius: 8px;
+
+  background: #f9fafb;
+}
+
+.training-review-program-time {
+  color: var(--amic-red, #dd001f);
+
+  font-size: 0.82rem;
+  font-weight: 700;
+
+  text-align: left;
+}
+
+.training-review-program-duration {
+  color: #98a2b3;
+
+  font-size: 0.78rem;
+
+  text-align: left;
+}
+
+.training-review-program-title {
+  color: var(--amic-navy, #101828);
+
+  font-size: 0.82rem;
+
+  text-align: left;
+}
+
+.training-review-program-description {
+  margin-top: 1rem;
+
+  padding-top: 1rem;
+
+  border-top: 1px solid #eaecf0;
+
+  text-align: left;
+}
+
+.training-review-program-description span {
+  display: block;
+
+  margin-bottom: 0.35rem;
+
+  color: #98a2b3;
+
+  font-size: 0.7rem;
+  font-weight: 700;
+
+  text-transform: uppercase;
+}
+
+.training-review-program-description p {
+  margin: 0;
+
+  color: #475467;
+
+  font-size: 0.82rem;
+
+  line-height: 1.5;
+
+  text-align: left;
+}
+
+/* =========================================================
+   FORMATEURS — RÉCAPITULATIF
+========================================================= */
+
+.training-review-speakers {
+  display: grid;
+
+  grid-template-columns: 1fr 1fr;
+
+  gap: 0.75rem;
+}
+
+.training-review-speaker {
+  display: flex;
+
+  align-items: center;
+
+  gap: 0.7rem;
+
+  padding: 0.75rem;
+
+  border: 1px solid #f2f4f7;
+  border-radius: 8px;
+
+  background: #f9fafb;
+}
+
+.training-review-speaker-avatar {
+  width: 40px;
+  height: 40px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  border-radius: 50%;
+
+  background: var(--amic-red, #dd001f);
+
+  color: #fff;
+
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.training-review-speaker > div:last-child {
+  display: flex;
+  flex-direction: column;
+
+  gap: 0.15rem;
+
+  min-width: 0;
+}
+
+.training-review-speaker strong {
+  color: var(--amic-navy, #101828);
+
+  font-size: 0.82rem;
+
+  text-align: left;
+}
+
+.training-review-speaker span {
+  color: #667085;
+
+  font-size: 0.75rem;
+
+  overflow-wrap: anywhere;
+
+  text-align: left;
+}
+
+@media (max-width: 640px) {
+  .training-review-program-row {
+    grid-template-columns: 70px 65px 1fr;
+  }
+
+  .training-review-speakers {
+    grid-template-columns: 1fr;
+  }
+}

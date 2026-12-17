@@ -1,0 +1,750 @@
+/* =========================================================
+   TRAINING DETAIL
+   Même design que EventDetail
+========================================================= */
+
+.training-detail {
+  max-width: 960px;
+  margin: 0 auto;
+  text-align: left;
+}
+
+.training-detail * {
+  text-align: left;
+}
+
+/* =========================================================
+   CHARGEMENT
+========================================================= */
+
+.training-detail-loading {
+  padding: 3rem;
+  text-align: center;
+  color: #667085;
+}
+
+/* =========================================================
+   FIL D'ARIANE
+========================================================= */
+
+.training-detail-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  color: #667085;
+  margin-bottom: 1rem;
+}
+
+.training-detail-breadcrumb button {
+  border: none;
+  background: none;
+  color: #667085;
+  cursor: pointer;
+  padding: 0;
+  font-size: 0.85rem;
+}
+
+.training-detail-breadcrumb button:hover {
+  color: var(--amic-red, #dd001f);
+}
+
+.training-detail-breadcrumb strong {
+  color: var(--amic-navy, #101828);
+}
+
+/* =========================================================
+   HEADER
+========================================================= */
+
+.training-detail-header {
+  background: #fff;
+  border: 1px solid #eaecf0;
+  border-radius: 14px;
+  padding: 1.75rem;
+  margin-bottom: 1.25rem;
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.04);
+}
+
+.training-detail-header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.training-detail-badges {
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* =========================================================
+   ACTIONS
+========================================================= */
+
+.training-detail-actions {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+/* Bouton Publier / Terminer */
+
+.btn-validate {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.5rem 1rem;
+  border: none;
+  background: #1570ef;
+  color: #fff;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.btn-validate:hover:not(:disabled) {
+  background: #175cd3;
+}
+
+.btn-validate:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Bouton Modifier */
+
+.training-detail-edit-button {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid #d0d5dd;
+  background: #fff;
+  color: #344054;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.training-detail-edit-button:hover {
+  background: #f9fafb;
+  border-color: #98a2b3;
+}
+
+/* Bouton Supprimer */
+
+.training-detail-delete-button {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid #fecdca;
+  background: #fef3f2;
+  color: #b42318;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.training-detail-delete-button:hover {
+  background: #fee4e2;
+  border-color: #fda29b;
+}
+
+/* =========================================================
+   TITRE
+========================================================= */
+
+.training-detail-header h1 {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--amic-navy, #101828);
+  margin: 0 0 0.9rem;
+  letter-spacing: -0.01em;
+}
+
+/* =========================================================
+   META
+========================================================= */
+
+.training-detail-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.4rem;
+  font-size: 0.85rem;
+  color: #475467;
+}
+
+.training-detail-meta span {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.training-detail-meta svg {
+  color: var(--amic-red, #dd001f);
+  flex-shrink: 0;
+}
+
+/* =========================================================
+   BADGES
+========================================================= */
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.badge-training {
+  background: #f4ebff;
+  color: #6941c6;
+}
+
+.badge-status-draft {
+  background: #f2f4f7;
+  color: #475467;
+}
+
+.badge-status-published {
+  background: #d1fadf;
+  color: #067647;
+}
+
+.badge-status-completed {
+  background: #e0eaff;
+  color: #3538cd;
+}
+
+/* =========================================================
+   ONGLETS
+========================================================= */
+
+.training-detail-tabs {
+  display: flex;
+  gap: 0.2rem;
+  overflow-x: auto;
+  border-bottom: 1px solid #eaecf0;
+  margin-bottom: 1.25rem;
+  padding: 0 0.25rem;
+}
+
+.training-detail-tab {
+  padding: 0.75rem 1.1rem;
+  border: none;
+  background: none;
+  color: #667085;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  border-bottom: 2px solid transparent;
+  transition:
+    color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.training-detail-tab:hover {
+  color: var(--amic-navy, #101828);
+}
+
+.training-detail-tab-active {
+  color: var(--amic-red, #dd001f);
+  border-bottom-color: var(--amic-red, #dd001f);
+  font-weight: 700;
+}
+
+/* =========================================================
+   CONTENU
+========================================================= */
+
+.training-detail-content {
+  background: #fff;
+  border: 1px solid #eaecf0;
+  border-radius: 14px;
+  padding: 1.75rem;
+  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.04);
+}
+
+/* =========================================================
+   INFORMATIONS
+========================================================= */
+
+.training-detail-info-wrapper {
+  width: 100%;
+}
+
+.training-detail-info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.5rem 2rem;
+}
+
+.training-detail-info-grid > div {
+  padding: 1rem 1.1rem;
+  background: #f9fafb;
+  border-radius: 10px;
+  border: 1px solid #f2f4f7;
+}
+
+.training-detail-info-label {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--amic-red, #dd001f);
+  margin-bottom: 0.4rem;
+}
+
+.training-detail-info-grid p {
+  font-size: 0.9rem;
+  color: var(--amic-navy, #101828);
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* =========================================================
+   PAIEMENT
+========================================================= */
+
+.training-detail-payment-section {
+  margin-top: 1.75rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid #eaecf0;
+}
+
+.training-detail-payment-section h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 1.25rem;
+  font-size: 1rem;
+  color: var(--amic-navy, #101828);
+}
+
+.training-detail-payment-section h3 svg {
+  color: var(--amic-red, #dd001f);
+}
+
+.training-detail-payment-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 1.5rem;
+}
+
+.training-detail-payment-grid > div {
+  padding: 1rem 1.1rem;
+  background: #f9fafb;
+  border: 1px solid #f2f4f7;
+  border-radius: 10px;
+}
+
+.training-detail-payment-grid span {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #667085;
+  margin-bottom: 0.35rem;
+}
+
+.training-detail-payment-grid strong {
+  display: block;
+  font-size: 0.9rem;
+  color: var(--amic-navy, #101828);
+  line-height: 1.5;
+}
+
+.training-detail-payment-full {
+  grid-column: 1 / -1;
+}
+
+.training-detail-payment-full p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #475467;
+  line-height: 1.6;
+}
+
+/* =========================================================
+   PROGRAMME
+========================================================= */
+
+.training-detail-program-intro {
+  margin-bottom: 1.25rem;
+  padding: 1rem 1.1rem;
+  background: #f9fafb;
+  border: 1px solid #f2f4f7;
+  border-radius: 10px;
+}
+
+.training-detail-program-intro > span {
+  display: block;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--amic-red, #dd001f);
+  margin-bottom: 0.4rem;
+}
+
+.training-detail-program-intro p {
+  margin: 0;
+  color: var(--amic-navy, #101828);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.training-detail-program-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.training-detail-program-row {
+  display: grid;
+  grid-template-columns: 100px 80px 1fr;
+  gap: 0.75rem;
+  align-items: center;
+  padding: 0.85rem 1rem;
+  background: #f9fafb;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  border: 1px solid #f2f4f7;
+}
+
+.training-detail-program-time {
+  font-weight: 700;
+  color: var(--amic-red, #dd001f);
+}
+
+.training-detail-program-duration {
+  color: #98a2b3;
+}
+
+.training-detail-program-title {
+  color: var(--amic-navy, #101828);
+  font-weight: 500;
+}
+
+.training-detail-empty {
+  color: #98a2b3;
+  font-size: 0.85rem;
+  text-align: center !important;
+  padding: 1.5rem 0;
+}
+
+/* =========================================================
+   INTERVENANTS
+========================================================= */
+
+.training-detail-speakers-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1rem;
+}
+
+.training-detail-speaker-card {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 1rem;
+  background: #f9fafb;
+  border-radius: 12px;
+  border: 1px solid #f2f4f7;
+  transition: border-color 0.15s ease;
+}
+
+.training-detail-speaker-card:hover {
+  border-color: #fecdca;
+}
+
+.training-detail-speaker-avatar {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--amic-red, #dd001f);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+.training-detail-speaker-card strong {
+  display: block;
+  font-size: 0.9rem;
+  color: var(--amic-navy, #101828);
+}
+
+.training-detail-speaker-card p {
+  margin: 0.2rem 0 0;
+  font-size: 0.78rem;
+  color: #667085;
+}
+
+/* =========================================================
+   INSCRIPTION
+========================================================= */
+
+.training-detail-empty-hint {
+  color: #98a2b3;
+  font-size: 0.85rem;
+  padding: 0.5rem 0 1rem;
+  margin: 0;
+}
+
+.training-detail-empty-hint code {
+  background: #f2f4f7;
+  padding: 0.15rem 0.4rem;
+  border-radius: 6px;
+  color: #344054;
+}
+
+/* Tableau des champs */
+
+.training-registration-fields-table {
+  width: 100%;
+  border: 1px solid #eaecf0;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.training-registration-field-row {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr;
+  gap: 1rem;
+  align-items: center;
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid #f2f4f7;
+  font-size: 0.85rem;
+}
+
+.training-registration-field-row:last-child {
+  border-bottom: none;
+}
+
+.training-registration-field-header {
+  background: #f9fafb;
+  color: #667085;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.training-registration-field-label {
+  color: var(--amic-navy, #101828);
+  font-weight: 500;
+}
+
+.training-registration-field-type {
+  color: #667085;
+}
+
+.training-badge-required,
+.training-badge-optional {
+  display: inline-flex;
+  width: fit-content;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.training-badge-required {
+  background: #fef0c7;
+  color: #b54708;
+}
+
+.training-badge-optional {
+  background: #f2f4f7;
+  color: #667085;
+}
+
+/* Note paiement */
+
+.training-registration-payment-note {
+  margin-top: 1.25rem;
+  padding: 1rem 1.1rem;
+  background: #fffaeb;
+  border: 1px solid #fedf89;
+  border-radius: 10px;
+}
+
+.training-registration-payment-note strong {
+  display: block;
+  margin-bottom: 0.35rem;
+  color: #92400e;
+  font-size: 0.85rem;
+}
+
+.training-registration-payment-note p {
+  margin: 0;
+  color: #92400e;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+/* =========================================================
+   PLACEHOLDERS
+========================================================= */
+
+.training-detail-placeholder {
+  padding: 2.5rem 1rem;
+  text-align: center !important;
+  color: #98a2b3;
+}
+
+.training-detail-placeholder svg {
+  display: block;
+  margin: 0 auto 0.8rem;
+  color: #98a2b3;
+}
+
+.training-detail-placeholder strong {
+  display: block;
+  text-align: center !important;
+  color: var(--amic-navy, #101828);
+  font-size: 0.95rem;
+}
+
+.training-detail-placeholder p {
+  max-width: 500px;
+  margin: 0.5rem auto 0;
+  text-align: center !important;
+  color: #667085;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+/* =========================================================
+   FICHE
+========================================================= */
+
+.training-detail-fiche {
+  text-align: center !important;
+  padding: 2rem 0;
+}
+
+.training-detail-fiche svg {
+  display: block;
+  margin: 0 auto 0.8rem;
+  color: var(--amic-red, #dd001f);
+}
+
+.training-detail-fiche h3 {
+  text-align: center !important;
+  color: var(--amic-navy, #101828);
+  margin: 0 0 0.6rem;
+}
+
+.training-detail-fiche p {
+  color: #667085;
+  font-size: 0.85rem;
+  max-width: 420px;
+  margin: 0 auto;
+  text-align: center !important;
+}
+
+/* =========================================================
+   RESPONSIVE
+========================================================= */
+
+@media (max-width: 768px) {
+  .training-detail {
+    max-width: 100%;
+  }
+
+  .training-detail-header {
+    padding: 1.25rem;
+  }
+
+  .training-detail-content {
+    padding: 1.25rem;
+  }
+
+  .training-detail-header-top {
+    align-items: flex-start;
+  }
+
+  .training-detail-actions {
+    width: 100%;
+  }
+
+  .training-detail-info-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .training-detail-payment-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .training-detail-payment-full {
+    grid-column: auto;
+  }
+
+  .training-detail-program-row {
+    grid-template-columns: 80px 70px 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .training-detail-header h1 {
+    font-size: 1.35rem;
+  }
+
+  .training-detail-meta {
+    gap: 0.5rem 1rem;
+  }
+
+  .training-detail-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .training-detail-actions button {
+    justify-content: center;
+  }
+
+  .training-registration-field-row {
+    grid-template-columns: 1fr;
+    gap: 0.35rem;
+  }
+
+  .training-registration-field-header {
+    display: none;
+  }
+
+  .training-detail-program-row {
+    grid-template-columns: 1fr;
+    gap: 0.25rem;
+  }
+
+  .training-detail-program-time,
+  .training-detail-program-duration,
+  .training-detail-program-title {
+    display: block;
+  }
+}

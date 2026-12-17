@@ -15,6 +15,7 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  ////focntion handleSubmit pour gérer la soumission du formulaire de connexion
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -27,8 +28,8 @@ export default function Login() {
 
     setLoading(true);
     try {
-      const admin = await login(email, password); // ← plus de access_token, juste l'admin
-      setAuth(admin); // ← un seul argument maintenant
+      const admin = await login(email, password); //la connexion avec l'API est effectuée en appelant la fonction login avec l'email et le mot de passe. Si la connexion est réussie, les informations de l'administrateur sont stockées dans le contexte d'authentification et l'utilisateur est redirigé vers le tableau de bord.
+      setAuth(admin);
       navigate("/dashboard");
     } catch (err) {
       setError(
@@ -40,7 +41,7 @@ export default function Login() {
       setLoading(false);
     }
   };
-
+  //le div principal de la page de connexion est divisé en deux panneaux : le panneau gauche avec une image de fond et un slogan, et le panneau droit avec le formulaire de connexion. Le formulaire comprend des champs pour l'email et le mot de passe, ainsi qu'un bouton de soumission. Des messages d'erreur sont affichés en cas de problème lors de la connexion.
   return (
     <div className="login-page">
       <div
@@ -90,6 +91,7 @@ export default function Login() {
                   placeholder="prenom.nom@amic.org.ma"
                   maxLength={255}
                   autoComplete="email"
+                  required
                 />
               </div>
             </div>
@@ -105,6 +107,7 @@ export default function Login() {
                   onChange={(e) => setPassword(e.target.value)}
                   maxLength={100}
                   autoComplete="current-password"
+                  required
                 />
               </div>
             </div>

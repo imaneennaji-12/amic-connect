@@ -2,7 +2,7 @@ import axios from "axios";
 
 const axiosClient = axios.create({
   baseURL: import.meta.env.VITE_API_URL || "http://localhost:8000",
-  withCredentials: true, // ← ajouté : indispensable pour envoyer/recevoir le cookie httpOnly
+  withCredentials: true,
 });
 
 // Plus besoin d'ajouter le token manuellement : le navigateur envoie
