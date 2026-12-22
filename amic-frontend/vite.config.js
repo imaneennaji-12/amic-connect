@@ -1,15 +1,22 @@
-import { defineConfig } from "vite";
+import { defineConfig } from "vitest/config";
 import react, { reactCompilerPreset } from "@vitejs/plugin-react";
 import babel from "@rolldown/plugin-babel";
 
-// https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), babel({ presets: [reactCompilerPreset()] })],
+
+  test: {
+    globals: true,
+    environment: "jsdom",
+    setupFiles: "./src/test/setup.js",
+    clearMocks: true,
+  },
+
   server: {
-    host: true, // ← OBLIGATOIRE : écoute sur toutes les interfaces
-    port: 5173, // ← Port explicite
+    host: true,
+    port: 5173,
     watch: {
-      usePolling: true, // ← OBLIGATOIRE pour Docker (détection des changements de fichiers)
+      usePolling: true,
     },
   },
 });
