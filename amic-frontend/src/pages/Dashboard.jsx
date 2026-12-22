@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import {
@@ -37,7 +37,7 @@ export default function Dashboard() {
      CHARGEMENT
   ========================================================= */
 
-  const loadDashboard = async (showRefresh = false) => {
+  const loadDashboard = useCallback(async (showRefresh = false) => {
     try {
       if (showRefresh) {
         setRefreshing(true);
@@ -58,11 +58,15 @@ export default function Dashboard() {
       setLoading(false);
       setRefreshing(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
-    loadDashboard();
-  }, []);
+    const initializeDashboard = async () => {
+      await loadDashboard();
+    };
+
+    initializeDashboard();
+  }, [loadDashboard]);
 
   /* =========================================================
      CRÉATION ACTIVITÉ
@@ -240,35 +244,58 @@ export default function Dashboard() {
     );
   }
 
+  /* =========================================================
+     DONNÉES DU DASHBOARD
+  ========================================================= */
+
   const stats = dashboard.stats || {};
   const upcomingActivities = dashboard.upcoming_activities || [];
   const actions = dashboard.actions || [];
 
+  const safeStats = {
+    total_activities: stats.total_activities ?? 0,
+    published_activities: stats.published_activities ?? 0,
+    completed_activities: stats.completed_activities ?? 0,
+    events: stats.events ?? 0,
+    trainings: stats.trainings ?? 0,
+    webinars: stats.webinars ?? 0,
+    total_registrations: stats.total_registrations ?? 0,
+    confirmed_registrations: stats.confirmed_registrations ?? 0,
+    pending_registrations: stats.pending_registrations ?? 0,
+    paid_registrations: stats.paid_registrations ?? 0,
+    pending_payment_registrations: stats.pending_payment_registrations ?? 0,
+    required_actions: stats.required_actions ?? 0,
+    confirmation_rate: stats.confirmation_rate ?? 0,
+  };
+
+  /* =========================================================
+     CALCULS DES STATISTIQUES
+  ========================================================= */
+
   const activityMixTotal =
-    (stats.events || 0) + (stats.trainings || 0) + (stats.webinars || 0);
+    safeStats.events + safeStats.trainings + safeStats.webinars;
 
   const eventPercent =
     activityMixTotal > 0
-      ? Math.round(((stats.events || 0) / activityMixTotal) * 100)
+      ? Math.round((safeStats.events / activityMixTotal) * 100)
       : 0;
 
   const trainingPercent =
     activityMixTotal > 0
-      ? Math.round(((stats.trainings || 0) / activityMixTotal) * 100)
+      ? Math.round((safeStats.trainings / activityMixTotal) * 100)
       : 0;
 
   const webinarPercent =
     activityMixTotal > 0
-      ? Math.round(((stats.webinars || 0) / activityMixTotal) * 100)
+      ? Math.round((safeStats.webinars / activityMixTotal) * 100)
       : 0;
 
   const paidTotal =
-    (stats.paid_registrations || 0) +
-    (stats.pending_payment_registrations || 0);
+    safeStats.paid_registrations + safeStats.pending_payment_registrations;
 
   const paidPercent =
     paidTotal > 0
-      ? Math.round(((stats.paid_registrations || 0) / paidTotal) * 100)
+      ? Math.round((safeStats.paid_registrations / paidTotal) * 100)
       : 0;
 
   return (
@@ -335,7 +362,7 @@ export default function Dashboard() {
             onClick={() => navigate("/activities")}
             className="dashboard-hero-stat"
           >
-            <strong>{stats.total_activities}</strong>
+            <strong>{safeStats.total_activities}</strong>
 
             <span>ACTIVITÉS</span>
 
@@ -347,7 +374,7 @@ export default function Dashboard() {
             onClick={() => navigate("/activities")}
             className="dashboard-hero-stat"
           >
-            <strong>{stats.total_registrations}</strong>
+            <strong>{safeStats.total_registrations}</strong>
 
             <span>INSCRIPTIONS</span>
 
@@ -359,7 +386,7 @@ export default function Dashboard() {
             onClick={() => navigate("/activities")}
             className="dashboard-hero-stat"
           >
-            <strong>{stats.confirmed_registrations}</strong>
+            <strong>{safeStats.confirmed_registrations}</strong>
 
             <span>CONFIRMÉS</span>
 
@@ -371,7 +398,7 @@ export default function Dashboard() {
             onClick={() => navigate("/activities")}
             className="dashboard-hero-stat"
           >
-            <strong>{stats.paid_registrations}</strong>
+            <strong>{safeStats.paid_registrations}</strong>
 
             <span>PAIEMENTS REÇUS</span>
 
@@ -393,7 +420,7 @@ export default function Dashboard() {
 
         <div className="dashboard-heading-status">
           <CheckCircle2 size={14} />
-          Données en temps réel
+          Données actualisées
         </div>
       </section>
 
@@ -408,12 +435,12 @@ export default function Dashboard() {
           <div className="dashboard-stat-content">
             <span>TOTAL ACTIVITÉS</span>
 
-            <strong>{stats.total_activities}</strong>
+            <strong>{safeStats.total_activities}</strong>
 
             <small>
-              {stats.published_activities} publiées
+              {safeStats.published_activities} publiées
               {" · "}
-              {stats.completed_activities} terminées
+              {safeStats.completed_activities} terminées
             </small>
           </div>
 
@@ -434,7 +461,7 @@ export default function Dashboard() {
           <div className="dashboard-stat-content">
             <span>ÉVÉNEMENTS</span>
 
-            <strong>{stats.events}</strong>
+            <strong>{safeStats.events}</strong>
 
             <small>Événements enregistrés</small>
           </div>
@@ -456,7 +483,7 @@ export default function Dashboard() {
           <div className="dashboard-stat-content">
             <span>FORMATIONS</span>
 
-            <strong>{stats.trainings}</strong>
+            <strong>{safeStats.trainings}</strong>
 
             <small>Formations enregistrées</small>
           </div>
@@ -478,7 +505,7 @@ export default function Dashboard() {
           <div className="dashboard-stat-content">
             <span>WEBINAIRES</span>
 
-            <strong>{stats.webinars}</strong>
+            <strong>{safeStats.webinars}</strong>
 
             <small>Webinaires enregistrés</small>
           </div>
@@ -500,7 +527,7 @@ export default function Dashboard() {
           <div className="dashboard-stat-content">
             <span>TOTAL INSCRIPTIONS</span>
 
-            <strong>{stats.total_registrations}</strong>
+            <strong>{safeStats.total_registrations}</strong>
 
             <small>Toutes activités</small>
           </div>
@@ -522,9 +549,11 @@ export default function Dashboard() {
           <div className="dashboard-stat-content">
             <span>PARTICIPANTS CONFIRMÉS</span>
 
-            <strong>{stats.confirmed_registrations}</strong>
+            <strong>{safeStats.confirmed_registrations}</strong>
 
-            <small>{stats.confirmation_rate}% de taux de confirmation</small>
+            <small>
+              {safeStats.confirmation_rate}% de taux de confirmation
+            </small>
           </div>
 
           <div className="dashboard-stat-icon stat-icon-teal">
@@ -544,9 +573,9 @@ export default function Dashboard() {
           <div className="dashboard-stat-content">
             <span>PAIEMENTS EN ATTENTE</span>
 
-            <strong>{stats.pending_payment_registrations}</strong>
+            <strong>{safeStats.pending_payment_registrations}</strong>
 
-            <small>{stats.paid_registrations} paiements reçus</small>
+            <small>{safeStats.paid_registrations} paiements reçus</small>
           </div>
 
           <div className="dashboard-stat-icon stat-icon-orange">
@@ -570,7 +599,7 @@ export default function Dashboard() {
           <div className="dashboard-stat-content">
             <span>ACTIONS REQUISES</span>
 
-            <strong>{stats.required_actions}</strong>
+            <strong>{safeStats.required_actions}</strong>
 
             <small>Brouillons à traiter</small>
           </div>
@@ -613,7 +642,7 @@ export default function Dashboard() {
               <div className="dashboard-mix-top">
                 <span>Événements</span>
 
-                <strong>{stats.events}</strong>
+                <strong>{safeStats.events}</strong>
               </div>
 
               <div className="dashboard-progress">
@@ -632,7 +661,7 @@ export default function Dashboard() {
               <div className="dashboard-mix-top">
                 <span>Formations</span>
 
-                <strong>{stats.trainings}</strong>
+                <strong>{safeStats.trainings}</strong>
               </div>
 
               <div className="dashboard-progress">
@@ -651,7 +680,7 @@ export default function Dashboard() {
               <div className="dashboard-mix-top">
                 <span>Webinaires</span>
 
-                <strong>{stats.webinars}</strong>
+                <strong>{safeStats.webinars}</strong>
               </div>
 
               <div className="dashboard-progress">
@@ -679,13 +708,13 @@ export default function Dashboard() {
             </div>
 
             <span className="dashboard-mini-badge">
-              {stats.confirmation_rate}%
+              {safeStats.confirmation_rate}%
             </span>
           </div>
 
           <div className="dashboard-confirmation">
             <div className="dashboard-confirmation-circle">
-              <strong>{stats.confirmation_rate}%</strong>
+              <strong>{safeStats.confirmation_rate}%</strong>
 
               <span>confirmé</span>
             </div>
@@ -694,20 +723,20 @@ export default function Dashboard() {
               <div>
                 <span>En attente</span>
 
-                <strong>{stats.pending_registrations}</strong>
+                <strong>{safeStats.pending_registrations}</strong>
               </div>
 
               <div>
                 <span>Confirmés</span>
 
-                <strong>{stats.confirmed_registrations}</strong>
+                <strong>{safeStats.confirmed_registrations}</strong>
               </div>
 
               <div>
                 <span>Paiements reçus</span>
 
                 <strong>
-                  {stats.paid_registrations}
+                  {safeStats.paid_registrations}
                   {paidTotal > 0 ? ` (${paidPercent}%)` : ""}
                 </strong>
               </div>
@@ -818,7 +847,7 @@ export default function Dashboard() {
             </div>
 
             <span className="dashboard-actions-count">
-              {stats.required_actions}
+              {safeStats.required_actions}
             </span>
           </div>
 
