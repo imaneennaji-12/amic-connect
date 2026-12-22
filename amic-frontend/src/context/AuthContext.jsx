@@ -1,6 +1,7 @@
+/* eslint-disable react-refresh/only-export-components */
+
 import { createContext, useContext, useState, useEffect } from "react";
 import { getCurrentAdmin, logout as logoutApi } from "../api/authApi";
-
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
@@ -37,10 +38,12 @@ export function AuthProvider({ children }) {
 
 export function useAuth() {
   const context = useContext(AuthContext);
+
   if (!context) {
     throw new Error(
       "useAuth doit être utilisé à l'intérieur d'un <AuthProvider>",
     );
   }
+
   return context;
 }

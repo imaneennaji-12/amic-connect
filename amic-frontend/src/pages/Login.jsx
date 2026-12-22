@@ -1,10 +1,13 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Mail, Lock, Loader2, AlertCircle } from "lucide-react";
+import { Mail, Lock, Loader2, AlertCircle, Eye, EyeOff } from "lucide-react";
+
 import { login } from "../api/authApi";
 import { useAuth } from "../context/AuthContext";
+
 import amicLogo from "../assets/amic-logo.png";
 import amicEventBg from "../assets/Amic event bg.jpg";
+
 import "./Login.css";
 
 export default function Login() {
@@ -13,22 +16,29 @@ export default function Login() {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-  ////focntion handleSubmit pour gérer la soumission du formulaire de connexion
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    if (loading) return;
+
     setError("");
 
-    if (!email.includes("@") || password.length < 4) {
-      setError("Vérifiez votre email et votre mot de passe.");
+    const normalizedEmail = email.trim();
+
+    if (!normalizedEmail || !password) {
+      setError("Veuillez renseigner votre email et votre mot de passe.");
       return;
     }
 
     setLoading(true);
+
     try {
-      const admin = await login(email, password); //la connexion avec l'API est effectuée en appelant la fonction login avec l'email et le mot de passe. Si la connexion est réussie, les informations de l'administrateur sont stockées dans le contexte d'authentification et l'utilisateur est redirigé vers le tableau de bord.
+      const admin = await login(normalizedEmail, password);
+
       setAuth(admin);
       navigate("/dashboard");
     } catch (err) {
@@ -41,9 +51,10 @@ export default function Login() {
       setLoading(false);
     }
   };
-  //le div principal de la page de connexion est divisé en deux panneaux : le panneau gauche avec une image de fond et un slogan, et le panneau droit avec le formulaire de connexion. Le formulaire comprend des champs pour l'email et le mot de passe, ainsi qu'un bouton de soumission. Des messages d'erreur sont affichés en cas de problème lors de la connexion.
+
   return (
     <div className="login-page">
+      {/* Panneau gauche */}
       <div
         className="login-panel-left"
         style={{ backgroundImage: `url(${amicEventBg})` }}
@@ -56,6 +67,7 @@ export default function Login() {
               Centraliser et automatiser la gestion des activités de
               l'Association.
             </h2>
+
             <p>
               Événements, formations et webinaires : préparation des contenus,
               validation, inscriptions, communications et statistiques dans un
@@ -69,59 +81,111 @@ export default function Login() {
         </div>
       </div>
 
+      {/* Panneau droit */}
       <div className="login-panel-right">
         <div className="login-form-wrapper fade-in-up delay-1">
           <img src={amicLogo} alt="AMIC" className="login-form-logo" />
 
           <h1>Espace Administration</h1>
+
           <p className="login-subtitle">
             Connectez-vous avec votre compte professionnel AMIC.
           </p>
 
-          <form onSubmit={handleSubmit} className="login-form">
+          <form
+            onSubmit={handleSubmit}
+            className="login-form"
+            aria-busy={loading}
+          >
+            {/* Adresse email */}
             <div className="form-group">
               <label htmlFor="email">Adresse email :</label>
+
               <div className="input-with-icon">
-                <Mail size={16} className="input-icon" />
+                <Mail size={18} className="input-icon" aria-hidden="true" />
+
                 <input
+                  className="email-input"
                   id="email"
                   type="email"
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    setError("");
+                  }}
                   placeholder="prenom.nom@amic.org.ma"
                   maxLength={255}
-                  autoComplete="email"
+                  autoComplete="username"
+                  autoCapitalize="none"
+                  spellCheck={false}
                   required
+                  disabled={loading}
+                  aria-invalid={!!error}
+                  aria-describedby={error ? "login-error" : undefined}
                 />
               </div>
             </div>
 
+            {/* Mot de passe */}
             <div className="form-group">
               <label htmlFor="password">Mot de passe :</label>
+
               <div className="input-with-icon">
-                <Lock size={16} className="input-icon" />
+                <Lock size={18} className="input-icon" aria-hidden="true" />
+
                 <input
+                  className="password-input"
                   id="password"
-                  type="password"
+                  type={showPassword ? "text" : "password"}
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    setError("");
+                  }}
                   maxLength={100}
                   autoComplete="current-password"
                   required
+                  disabled={loading}
+                  aria-invalid={!!error}
+                  aria-describedby={error ? "login-error" : undefined}
                 />
+
+                <button
+                  type="button"
+                  className="password-toggle"
+                  onClick={() => setShowPassword((previous) => !previous)}
+                  disabled={loading}
+                  aria-label={
+                    showPassword
+                      ? "Masquer le mot de passe"
+                      : "Afficher le mot de passe"
+                  }
+                  aria-pressed={showPassword}
+                >
+                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
               </div>
             </div>
 
+            {/* Message d'erreur */}
             {error && (
-              <div className="login-error">
-                <AlertCircle size={15} />
+              <div
+                id="login-error"
+                className="login-error"
+                role="alert"
+                aria-live="assertive"
+              >
+                <AlertCircle size={15} aria-hidden="true" />
+
                 <span>{error}</span>
               </div>
             )}
 
+            {/* Bouton de connexion */}
             <button type="submit" className="login-submit" disabled={loading}>
               {loading && <Loader2 size={16} className="spin" />}
-              Se connecter
+
+              {loading ? "Connexion en cours..." : "Se connecter"}
             </button>
           </form>
         </div>
