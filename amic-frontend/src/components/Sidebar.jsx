@@ -8,16 +8,19 @@ import {
   BookOpen,
   Video,
   ListChecks,
-  BarChart3,
   LogOut,
   PanelLeftClose,
   PanelLeftOpen,
+  X,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import logoWhite from "../assets/logo.png";
 import "./Sidebar.css";
 
-export default function Sidebar() {
+export default function Sidebar({
+  mobileOpen = false,
+  onMobileClose = () => {},
+}) {
   const [activitiesOpen, setActivitiesOpen] = useState(true);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
@@ -32,9 +35,26 @@ export default function Sidebar() {
     ? `${admin.first_name ?? ""} ${admin.last_name ?? ""}`.trim()
     : "Admin AMIC";
 
+  const closeMobileMenu = () => {
+    onMobileClose();
+    setUserMenuOpen(false);
+  };
+
+  const handleLogout = () => {
+    closeMobileMenu();
+    logout();
+  };
+
+  const sidebarClass = [
+    "sidebar",
+    collapsed ? "sidebar-collapsed" : "",
+    mobileOpen ? "sidebar-mobile-open" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
   return (
-    <aside className={`sidebar ${collapsed ? "sidebar-collapsed" : ""}`}>
-      {/* ==================== BRAND ==================== */}
+    <aside className={sidebarClass}>
       <div className="sidebar-brand">
         <div className="sidebar-brand-logo">
           <img src={logoWhite} alt="AMIC" />
@@ -46,9 +66,17 @@ export default function Sidebar() {
             <span>Back-Office</span>
           </div>
         )}
+
+        <button
+          type="button"
+          className="sidebar-mobile-close"
+          onClick={closeMobileMenu}
+          aria-label="Fermer le menu"
+        >
+          <X size={21} />
+        </button>
       </div>
 
-      {/* ==================== SESSION ==================== */}
       {!collapsed && (
         <div className="sidebar-session">
           <span className="sidebar-session-dot" />
@@ -56,14 +84,13 @@ export default function Sidebar() {
         </div>
       )}
 
-      {/* ==================== NAVIGATION ==================== */}
       <nav className="sidebar-nav">
         {!collapsed && <div className="sidebar-section-title">PILOTAGE</div>}
 
-        {/* Dashboard */}
         <NavLink
           to="/dashboard"
           title={collapsed ? "Dashboard" : undefined}
+          onClick={closeMobileMenu}
           className={({ isActive }) =>
             `sidebar-link ${isActive ? "sidebar-link-active" : ""}`
           }
@@ -72,7 +99,6 @@ export default function Sidebar() {
           {!collapsed && <span>Dashboard</span>}
         </NavLink>
 
-        {/* Activités */}
         <button
           type="button"
           title={collapsed ? "Activités" : undefined}
@@ -84,7 +110,7 @@ export default function Sidebar() {
               setCollapsed(false);
               setActivitiesOpen(true);
             } else {
-              setActivitiesOpen((v) => !v);
+              setActivitiesOpen((value) => !value);
             }
           }}
         >
@@ -93,7 +119,6 @@ export default function Sidebar() {
           {!collapsed && (
             <>
               <span>Activités</span>
-
               <ChevronDown
                 size={16}
                 className={`sidebar-chevron ${
@@ -104,12 +129,12 @@ export default function Sidebar() {
           )}
         </button>
 
-        {/* Sous-menu */}
         {activitiesOpen && !collapsed && (
           <div className="sidebar-submenu">
             <NavLink
               to="/activities"
               end
+              onClick={closeMobileMenu}
               className={({ isActive }) =>
                 `sidebar-sublink ${isActive ? "sidebar-sublink-active" : ""}`
               }
@@ -120,6 +145,7 @@ export default function Sidebar() {
 
             <NavLink
               to="/activities/events"
+              onClick={closeMobileMenu}
               className={({ isActive }) =>
                 `sidebar-sublink ${isActive ? "sidebar-sublink-active" : ""}`
               }
@@ -130,6 +156,7 @@ export default function Sidebar() {
 
             <NavLink
               to="/activities/trainings"
+              onClick={closeMobileMenu}
               className={({ isActive }) =>
                 `sidebar-sublink ${isActive ? "sidebar-sublink-active" : ""}`
               }
@@ -140,6 +167,7 @@ export default function Sidebar() {
 
             <NavLink
               to="/activities/webinars"
+              onClick={closeMobileMenu}
               className={({ isActive }) =>
                 `sidebar-sublink ${isActive ? "sidebar-sublink-active" : ""}`
               }
@@ -149,10 +177,8 @@ export default function Sidebar() {
             </NavLink>
           </div>
         )}
-
-        {/* Rapports */}
       </nav>
-      {/* ==================== BOUTON COLLAPSE ==================== */}
+
       <button
         type="button"
         className="sidebar-collapse-btn"
@@ -164,13 +190,13 @@ export default function Sidebar() {
       >
         {collapsed ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
       </button>
-      {/* ==================== ADMIN ==================== */}
+
       <div className="sidebar-user-wrapper">
         {userMenuOpen && !collapsed && (
           <div className="sidebar-user-menu">
             <button
               type="button"
-              onClick={logout}
+              onClick={handleLogout}
               className="sidebar-logout-button"
             >
               <LogOut size={16} />
@@ -189,7 +215,7 @@ export default function Sidebar() {
               return;
             }
 
-            setUserMenuOpen((v) => !v);
+            setUserMenuOpen((value) => !value);
           }}
         >
           <div className="sidebar-user-avatar">{initials}</div>

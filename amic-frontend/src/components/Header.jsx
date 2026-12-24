@@ -24,14 +24,12 @@ export default function Header() {
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const [notificationCount, setNotificationCount] = useState(0);
   const [notificationsLoading, setNotificationsLoading] = useState(true);
-
+  const [realtimeNotifications, setRealtimeNotifications] = useState([]);
   const location = useLocation();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
-  const [searchValue, setSearchValue] = useState(
-    () => searchParams.get("search") || "",
-  );
+  const searchValue = searchParams.get("search") || "";
 
   const profileRef = useRef(null);
   const notificationsRef = useRef(null);
@@ -50,10 +48,6 @@ export default function Header() {
      retour arrière, recherche déclenchée depuis une autre page),
      le champ du header doit refléter l'état réel.
   ========================================================= */
-
-  useEffect(() => {
-    setSearchValue(searchParams.get("search") || "");
-  }, [location.pathname, location.search]);
 
   /* =========================================================
      NOTIFICATIONS — inscriptions en attente, réellement chargées
@@ -83,7 +77,46 @@ export default function Header() {
       clearInterval(interval);
     };
   }, []);
+  /* =========================================================
+   NOTIFICATIONS EN TEMPS RÉEL — WEBSOCKET
+========================================================= */
 
+  useEffect(() => {
+    const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+    const wsUrl = `${protocol}//${window.location.hostname}:8000/ws/notifications`;
+
+    const socket = new WebSocket(wsUrl);
+
+    socket.onopen = () => {
+      console.log("WebSocket notifications connecté.");
+    };
+
+    socket.onmessage = (event) => {
+      try {
+        const notification = JSON.parse(event.data);
+
+        if (notification.type === "new_registration") {
+          setRealtimeNotifications((previous) => [notification, ...previous]);
+
+          setNotificationCount((previous) => previous + 1);
+        }
+      } catch (error) {
+        console.error("Erreur réception notification :", error);
+      }
+    };
+
+    socket.onerror = (error) => {
+      console.error("Erreur WebSocket :", error);
+    };
+
+    socket.onclose = () => {
+      console.log("Connexion WebSocket fermée.");
+    };
+
+    return () => {
+      socket.close();
+    };
+  }, []);
   /* =========================================================
      FERMETURE DES MENUS AU CLIC EXTÉRIEUR
   ========================================================= */
@@ -186,7 +219,17 @@ export default function Header() {
           placeholder="Rechercher une activité..."
           aria-label="Rechercher une activité"
           value={searchValue}
-          onChange={(e) => setSearchValue(e.target.value)}
+          onChange={(e) => {
+            const value = e.target.value;
+            const basePath = getActivitiesBasePath(location.pathname);
+
+            navigate(
+              value
+                ? `${basePath}?search=${encodeURIComponent(value)}`
+                : basePath,
+              { replace: true },
+            );
+          }}
           onKeyDown={handleSearchKeyDown}
         />
 
@@ -237,6 +280,29 @@ export default function Header() {
                 <div className="header-notification-empty">
                   <span>Chargement...</span>
                 </div>
+              ) : realtimeNotifications.length > 0 ? (
+                <div className="header-notification-list">
+                  {realtimeNotifications.map((notification, index) => (
+                    <button
+                      type="button"
+                      className="header-notification-item"
+                      key={notification.registration_id ?? index}
+                      onClick={() => {
+                        setNotificationsOpen(false);
+                        navigate("/activities");
+                      }}
+                    >
+                      <div className="header-notification-icon">
+                        <Bell size={15} />
+                      </div>
+
+                      <div>
+                        <strong>{notification.title}</strong>
+                        <span>{notification.message}</span>
+                      </div>
+                    </button>
+                  ))}
+                </div>
               ) : notificationCount === 0 ? (
                 <div className="header-notification-empty">
                   <Bell size={20} />
@@ -257,7 +323,6 @@ export default function Header() {
 
                   <div>
                     <strong>Inscriptions en attente</strong>
-
                     <span>
                       {notificationCount} inscription
                       {notificationCount > 1 ? "s" : ""} à confirmer.

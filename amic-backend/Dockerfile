@@ -15,11 +15,11 @@ RUN apt-get update && apt-get install -y \
     && rm -rf /var/lib/apt/lists/*
 
 # Copier le fichier des dépendances
-COPY requirements.txt .
+COPY requirements.txt requirements-dev.txt ./
 
 # Installer les dépendances Python
 RUN pip install --no-cache-dir --upgrade pip && \
-    pip install --no-cache-dir -r requirements.txt
+    pip install --no-cache-dir -r requirements-dev.txt
 
 # Copier le projet
 COPY . .

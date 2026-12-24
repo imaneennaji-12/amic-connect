@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
@@ -15,6 +15,12 @@ from app.api.trainings import router as trainings_router
 from app.api import webinars
 from app.api import webinar_sheet
 from app.api import  training_sheet
+from app.services.notification_service import notification_manager
+from fastapi import WebSocket, WebSocketDisconnect
+from app.core.security import decode_access_token
+from app.models.administrator import Administrator
+from app.database.database import get_db
+from sqlalchemy.orm import Session
 
 
 app = FastAPI(
@@ -83,3 +89,56 @@ def test_brevo(background_tasks: BackgroundTasks):
     return {
         "message": "Email de test envoyé à Brevo."
     }
+@app.websocket("/ws/notifications")
+async def websocket_notifications(
+    websocket: WebSocket,
+    db: Session = Depends(get_db),
+):
+    # Récupérer le cookie d'authentification
+    token = websocket.cookies.get("amic_token")
+
+    if not token:
+        await websocket.close(code=1008)
+        return
+
+    # Vérifier le JWT
+    payload = decode_access_token(token)
+
+    if not payload:
+        await websocket.close(code=1008)
+        return
+
+    admin_id = payload.get("sub")
+
+    try:
+        admin_id = int(admin_id)
+    except (TypeError, ValueError):
+        await websocket.close(code=1008)
+        return
+
+    # Vérifier que l'administrateur existe et est actif
+    admin = (
+        db.query(Administrator)
+        .filter(
+            Administrator.id == admin_id,
+            Administrator.is_active == True,
+        )
+        .first()
+    )
+
+    if not admin:
+        await websocket.close(code=1008)
+        return
+
+    # Autoriser la connexion
+    await notification_manager.connect(websocket)
+
+    try:
+        while True:
+            await websocket.receive_text()
+
+    except WebSocketDisconnect:
+        notification_manager.disconnect(websocket)
+
+    except Exception:
+        notification_manager.disconnect(websocket)

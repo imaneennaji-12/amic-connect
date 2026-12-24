@@ -54,67 +54,86 @@
   background: var(--amic-red);
 }
 /* ============================================================
-   SEARCH
+   SEARCH — HEADER
 ============================================================ */
 
 .header-search {
   position: relative;
-
   width: 290px;
-
   margin-left: auto;
   margin-right: 12px;
+  flex-shrink: 0;
 }
 
 .header-search-icon {
   position: absolute;
-
-  left: 12px;
+  left: 13px;
   top: 50%;
-
   transform: translateY(-50%);
-
   color: #98a2b3;
-
   pointer-events: none;
+  z-index: 1;
 }
 
 .header-search input {
   width: 100%;
-  height: 40px;
-
-  padding: 0 14px 0 38px;
-
+  height: 42px;
+  padding: 0 42px 0 40px;
   box-sizing: border-box;
 
-  border: 1px solid #d0d5dd;
-
-  border-radius: 9px;
+  border: 1px solid #e4e7ec;
+  border-radius: 10px;
 
   outline: none;
-
   background: #f9fafb;
-
   color: var(--amic-navy);
 
+  font-family: inherit;
   font-size: 13px;
 
-  transition:
-    border-color 0.18s ease,
-    box-shadow 0.18s ease,
-    background 0.18s ease;
+  transition: all 0.2s ease;
 }
 
 .header-search input::placeholder {
   color: #98a2b3;
 }
 
+.header-search input:hover {
+  border-color: #d0d5dd;
+  background: #ffffff;
+}
+
 .header-search input:focus {
   border-color: var(--amic-red);
-
   background: #ffffff;
-
   box-shadow: 0 0 0 3px rgba(221, 0, 31, 0.08);
+}
+
+.header-search-submit {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+
+  width: 30px;
+  height: 30px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: none;
+  border-radius: 7px;
+
+  background: var(--amic-red);
+  color: #ffffff;
+
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.header-search-submit:hover {
+  background: var(--amic-red-dark);
 }
 
 /* ============================================================
@@ -193,6 +212,130 @@
   font-weight: 700;
 
   line-height: 1;
+}
+
+/* ============================================================
+   MENU DES NOTIFICATIONS
+============================================================ */
+
+.header-notification-wrapper {
+  position: relative;
+}
+
+.header-notification-dropdown {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+
+  width: 340px;
+  max-width: calc(100vw - 24px);
+  max-height: 380px;
+
+  display: flex;
+  flex-direction: column;
+
+  padding: 8px;
+
+  box-sizing: border-box;
+
+  background: #ffffff;
+  border: 1px solid var(--header-border);
+  border-radius: 12px;
+
+  box-shadow: 0 14px 35px rgba(16, 24, 40, 0.14);
+
+  overflow-y: auto;
+
+  z-index: 200;
+}
+
+.header-notification-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.header-notification-item {
+  width: 100%;
+
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+
+  padding: 12px;
+
+  border: none;
+  border-radius: 9px;
+
+  background: #ffffff;
+
+  color: var(--amic-navy);
+
+  text-align: left;
+  font-family: inherit;
+
+  cursor: pointer;
+
+  transition: background 0.18s ease;
+}
+
+.header-notification-item:hover {
+  background: #f9fafb;
+}
+
+.header-notification-icon {
+  width: 34px;
+  height: 34px;
+
+  flex: 0 0 34px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 50%;
+
+  background: rgba(221, 0, 31, 0.08);
+  color: var(--amic-red);
+}
+
+.header-notification-item > div:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  min-width: 0;
+  flex: 1;
+}
+
+.header-notification-item strong {
+  color: var(--amic-navy);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.header-notification-item span {
+  color: var(--header-muted);
+  font-size: 12px;
+  line-height: 1.5;
+
+  overflow-wrap: anywhere;
+}
+
+.header-notification-empty {
+  min-height: 110px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+
+  padding: 18px;
+
+  color: var(--header-muted);
+  font-size: 13px;
+  text-align: center;
 }
 
 /* ============================================================
@@ -438,5 +581,87 @@
 
   .header-profile {
     padding-right: 5px;
+  }
+}
+
+/* ============================================================
+   RESPONSIVE MOBILE - HEADER
+============================================================ */
+
+@media (max-width: 768px) {
+  .header {
+    height: auto;
+    min-height: 68px;
+    padding: 12px 12px 12px 64px;
+
+    display: flex;
+    flex-wrap: wrap;
+    row-gap: 12px;
+    column-gap: 8px;
+  }
+
+  .header-page-title {
+    order: 1;
+    flex: 1;
+    min-width: 0;
+    font-size: 13px;
+    gap: 8px;
+  }
+
+  .header-actions {
+    order: 2;
+    margin-left: auto;
+    gap: 6px;
+  }
+
+  .header-search {
+    order: 3;
+    flex: 0 0 100%;
+    width: 100%;
+    margin: 0;
+  }
+
+  .header-search input {
+    width: 100%;
+  }
+
+  .header-profile {
+    padding: 4px;
+  }
+
+  .header-icon-btn {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+/* ============================================================
+   PETITS MOBILES
+============================================================ */
+
+@media (max-width: 380px) {
+  .header {
+    padding-right: 8px;
+    padding-left: 60px;
+  }
+
+  .header-page-title {
+    font-size: 12px;
+    gap: 6px;
+  }
+
+  .header-actions {
+    gap: 4px;
+  }
+
+  .header-icon-btn {
+    width: 34px;
+    height: 34px;
+  }
+
+  .header-avatar {
+    width: 30px;
+    height: 30px;
+    flex-basis: 30px;
   }
 }

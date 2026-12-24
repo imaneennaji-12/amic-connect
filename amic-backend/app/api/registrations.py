@@ -21,7 +21,7 @@ from app.models.registration import Registration
 from app.models.activity import ActivityStatus
 from app.models.administrator import Administrator
 from app.api.deps import get_current_admin
-
+from app.services.notification_service import notification_manager
 from app.api.event_sheet import build_event_sheet_pdf
 from app.api.training_sheet import build_training_sheet_pdf
 from app.api.webinar_sheet import build_webinar_sheet_pdf
@@ -210,7 +210,7 @@ def update_registration(
 
 
 @router.post("/api/public/events/token/{token}/register", status_code=status.HTTP_201_CREATED)
-def public_register(
+async def public_register(
     token: str,
     payload: PublicRegistrationCreate,
     db: Session = Depends(get_db),
@@ -263,6 +263,20 @@ def public_register(
     db.add(registration)
     db.commit()
     db.refresh(registration)
+
+# Envoyer une notification aux administrateurs connectés
+
+    await notification_manager.broadcast({
+        "type": "new_registration",
+        "title": "Nouvelle inscription",
+        "message": (
+            f"{payload.first_name} {payload.last_name} "
+            f"s'est inscrit(e) à l'événement : {event.title}"
+        ),
+        "activity_type": "event",
+        "activity_id": event.id,
+        "registration_id": registration.id,
+    })
 
     return {
         "message": "Inscription enregistrée avec succès.",
@@ -512,7 +526,7 @@ def update_training_registration(
 
 
 @router.post("/api/public/trainings/token/{token}/register", status_code=status.HTTP_201_CREATED)
-def public_register_training(
+async def public_register_training(
     token: str,
     payload: PublicRegistrationCreate,
     db: Session = Depends(get_db),
@@ -565,6 +579,18 @@ def public_register_training(
     db.add(registration)
     db.commit()
     db.refresh(registration)
+        # Envoyer une notification aux administrateurs connectés
+    await notification_manager.broadcast({
+        "type": "new_registration",
+        "title": "Nouvelle inscription",
+        "message": (
+            f"{payload.first_name} {payload.last_name} "
+            f"s'est inscrit(e) à la formation : {training.title}"
+        ),
+        "activity_type": "training",
+        "activity_id": training.id,
+        "registration_id": registration.id,
+    })
 
     return {
         "message": "Inscription enregistrée avec succès.",
@@ -806,7 +832,7 @@ def update_webinar_registration(
 
 
 @router.post("/api/public/webinars/token/{token}/register", status_code=status.HTTP_201_CREATED)
-def public_register_webinar(
+async def public_register_webinar(
     token: str,
     payload: PublicRegistrationCreate,
     db: Session = Depends(get_db),
@@ -859,6 +885,18 @@ def public_register_webinar(
     db.add(registration)
     db.commit()
     db.refresh(registration)
+        # Envoyer une notification aux administrateurs connectés
+    await notification_manager.broadcast({
+        "type": "new_registration",
+        "title": "Nouvelle inscription",
+        "message": (
+            f"{payload.first_name} {payload.last_name} "
+            f"s'est inscrit(e) au webinaire : {webinar.title}"
+        ),
+        "activity_type": "webinar",
+        "activity_id": webinar.id,
+        "registration_id": registration.id,
+    })
 
     return {
         "message": "Inscription enregistrée avec succès.",
