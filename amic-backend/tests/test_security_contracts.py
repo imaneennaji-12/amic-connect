@@ -1,4 +1,7 @@
+import pytest
+
 from app.api.deps import get_current_admin
+from app.core.limiter import limiter
 from app.main import app
 
 
@@ -73,3 +76,30 @@ def test_public_webinar_does_not_expose_meeting_credentials(client_and_db):
     body = response.json()
     assert "meeting_url" not in body
     assert "meeting_password" not in body
+
+
+@pytest.mark.parametrize("activity_type", ["event", "training", "webinar"])
+def test_public_registration_is_rate_limited(client_and_db, activity_type):
+    client, event, training, webinar = client_and_db
+    limiter._storage.reset()
+    activity = {"event": event, "training": training, "webinar": webinar}[activity_type]
+    path = {
+        "event": f"/api/public/events/token/{activity.public_token}/register",
+        "training": f"/api/public/trainings/token/{activity.public_token}/register",
+        "webinar": f"/api/public/webinars/token/{activity.public_token}/register",
+    }[activity_type]
+
+    responses = [
+        client.post(
+            path,
+            json={
+                "first_name": "Synthetic",
+                "last_name": "Test",
+                "email": f"rate-{activity_type}-{index}@example.org",
+            },
+        )
+        for index in range(11)
+    ]
+
+    assert all(response.status_code == 201 for response in responses[:10])
+    assert responses[10].status_code == 429

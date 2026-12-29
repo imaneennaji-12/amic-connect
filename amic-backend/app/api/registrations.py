@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, status, BackgroundTasks
+from fastapi import APIRouter, Depends, HTTPException, status, BackgroundTasks, Request
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 from pydantic import BaseModel, EmailStr, Field
@@ -22,6 +22,7 @@ from app.models.registration import Registration
 from app.models.activity import ActivityStatus
 from app.models.administrator import Administrator
 from app.api.deps import get_current_admin
+from app.core.limiter import limiter
 from app.services.notification_service import notification_manager
 from app.api.event_sheet import build_event_sheet_pdf
 from app.api.training_sheet import build_training_sheet_pdf
@@ -212,7 +213,9 @@ def update_registration(
 
 
 @router.post("/api/public/events/token/{token}/register", status_code=status.HTTP_201_CREATED)
+@limiter.limit("10/minute")
 async def public_register(
+    request: Request,
     token: str,
     payload: PublicRegistrationCreate,
     db: Session = Depends(get_db),
@@ -543,7 +546,9 @@ def update_training_registration(
 
 
 @router.post("/api/public/trainings/token/{token}/register", status_code=status.HTTP_201_CREATED)
+@limiter.limit("10/minute")
 async def public_register_training(
+    request: Request,
     token: str,
     payload: PublicRegistrationCreate,
     db: Session = Depends(get_db),
@@ -863,7 +868,9 @@ def update_webinar_registration(
 
 
 @router.post("/api/public/webinars/token/{token}/register", status_code=status.HTTP_201_CREATED)
+@limiter.limit("10/minute")
 async def public_register_webinar(
+    request: Request,
     token: str,
     payload: PublicRegistrationCreate,
     db: Session = Depends(get_db),
