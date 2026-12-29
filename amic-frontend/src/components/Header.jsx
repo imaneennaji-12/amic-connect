@@ -82,39 +82,60 @@ export default function Header() {
 ========================================================= */
 
   useEffect(() => {
-    const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
-    const wsUrl = `${protocol}//${window.location.hostname}:8000/ws/notifications`;
+    const apiUrl = new URL(
+      import.meta.env.VITE_API_URL ||
+        `${window.location.protocol}//${window.location.hostname}:8000`,
+    );
+    const wsProtocol = apiUrl.protocol === "https:" ? "wss:" : "ws:";
+    const wsUrl = `${wsProtocol}//${apiUrl.host}/ws/notifications`;
+    let socket;
+    let reconnectTimer;
+    let reconnectDelay = 1000;
+    let stopped = false;
+    const seenRegistrationIds = new Set();
 
-    const socket = new WebSocket(wsUrl);
+    const connect = () => {
+      if (stopped) return;
+      socket = new WebSocket(wsUrl);
 
-    socket.onopen = () => {
-      console.log("WebSocket notifications connecté.");
-    };
+      socket.onopen = () => {
+        reconnectDelay = 1000;
+      };
 
-    socket.onmessage = (event) => {
-      try {
-        const notification = JSON.parse(event.data);
+      socket.onmessage = (event) => {
+        try {
+          const notification = JSON.parse(event.data);
+          if (notification.type !== "new_registration") return;
 
-        if (notification.type === "new_registration") {
-          setRealtimeNotifications((previous) => [notification, ...previous]);
+          const registrationId = notification.registration_id;
+          if (registrationId != null) {
+            if (seenRegistrationIds.has(registrationId)) return;
+            seenRegistrationIds.add(registrationId);
+            if (seenRegistrationIds.size > 500) {
+              seenRegistrationIds.delete(seenRegistrationIds.values().next().value);
+            }
+          }
 
+          setRealtimeNotifications((previous) => [notification, ...previous].slice(0, 50));
           setNotificationCount((previous) => previous + 1);
+        } catch (error) {
+          console.error("Erreur réception notification :", error);
         }
-      } catch (error) {
-        console.error("Erreur réception notification :", error);
-      }
+      };
+
+      socket.onerror = () => socket.close();
+      socket.onclose = () => {
+        if (stopped) return;
+        reconnectTimer = setTimeout(connect, reconnectDelay);
+        reconnectDelay = Math.min(reconnectDelay * 2, 30000);
+      };
     };
 
-    socket.onerror = (error) => {
-      console.error("Erreur WebSocket :", error);
-    };
-
-    socket.onclose = () => {
-      console.log("Connexion WebSocket fermée.");
-    };
-
+    connect();
     return () => {
-      socket.close();
+      stopped = true;
+      clearTimeout(reconnectTimer);
+      socket?.close();
     };
   }, []);
   /* =========================================================
