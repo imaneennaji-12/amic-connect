@@ -2,6 +2,7 @@ import base64
 import html
 import logging
 import os
+import re
 
 import httpx
 
@@ -9,6 +10,11 @@ import httpx
 logger = logging.getLogger(__name__)
 
 BREVO_API_URL = "https://api.brevo.com/v3/smtp/email"
+EMAIL_PATTERN = re.compile(r"(?i)[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9.-]+\.[a-z]{2,}")
+
+
+def _mask_emails(value: str) -> str:
+    return EMAIL_PATTERN.sub("***@***", value)
 
 # Couleurs et identité AMIC, cohérentes avec le reste de la plateforme
 AMIC_RED = "#DD001F"
@@ -96,9 +102,9 @@ def send_email(
             error_body = exc.response.json()
             if isinstance(error_body, dict):
                 provider_code = str(error_body.get("code", provider_code))[:100]
-                provider_message = str(
-                    error_body.get("message", provider_message)
-                )[:300]
+                provider_message = _mask_emails(
+                    str(error_body.get("message", provider_message))[:300]
+                )
         except (ValueError, TypeError):
             pass
         logger.error(
@@ -232,7 +238,7 @@ def send_registration_confirmation_email(
 
         logger.info(
             "Email de confirmation envoyé avec succès à %s pour l'événement '%s'",
-            recipient_email,
+            _mask_emails(recipient_email),
             activity_title,
         )
 
@@ -241,7 +247,7 @@ def send_registration_confirmation_email(
     except Exception:
         logger.exception(
             "Échec de l'envoi de l'email de confirmation à %s pour l'événement '%s'",
-            recipient_email,
+            _mask_emails(recipient_email),
             activity_title,
         )
         return None
@@ -320,7 +326,7 @@ def send_payment_notice_email(
 
         logger.info(
             "Fiche de paiement envoyée avec succès à %s pour l'événement '%s'",
-            recipient_email,
+            _mask_emails(recipient_email),
             activity_title,
         )
 
@@ -329,7 +335,7 @@ def send_payment_notice_email(
     except Exception:
         logger.exception(
             "Échec de l'envoi de la fiche de paiement à %s pour l'événement '%s'",
-            recipient_email,
+            _mask_emails(recipient_email),
             activity_title,
         )
         return None
@@ -447,7 +453,7 @@ def send_webinar_confirmation_email(
 
         logger.info(
             "Email de confirmation webinaire envoyé avec succès à %s pour '%s'",
-            recipient_email,
+            _mask_emails(recipient_email),
             webinar_title,
         )
 
@@ -456,7 +462,7 @@ def send_webinar_confirmation_email(
     except Exception:
         logger.exception(
             "Échec de l'envoi de l'email de confirmation webinaire à %s pour '%s'",
-            recipient_email,
+            _mask_emails(recipient_email),
             webinar_title,
         )
         return None
