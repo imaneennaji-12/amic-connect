@@ -1,8 +1,12 @@
 import pytest
 
 from app.api.deps import get_current_admin
+from app.core.config import settings
 from app.core.limiter import limiter
+from app.core.security import hash_password
+from app.database.database import get_db
 from app.main import app
+from app.models import Administrator
 
 
 def _route(path: str, method: str = "GET"):
@@ -103,3 +107,28 @@ def test_public_registration_is_rate_limited(client_and_db, activity_type):
 
     assert all(response.status_code == 201 for response in responses[:10])
     assert responses[10].status_code == 429
+
+
+@pytest.mark.parametrize("secure", [False, True])
+def test_auth_cookie_secure_attribute_is_configurable(client_and_db, monkeypatch, secure):
+    client, *_ = client_and_db
+    monkeypatch.setattr(settings, "COOKIE_SECURE", secure)
+
+    db_generator = app.dependency_overrides[get_db]()
+    db = next(db_generator)
+    try:
+        admin = db.query(Administrator).first()
+        admin.password_hash = hash_password("synthetic-test-password")
+        email = admin.email
+        db.commit()
+    finally:
+        db_generator.close()
+
+    response = client.post(
+        "/api/auth/login",
+        json={"email": email, "password": "synthetic-test-password"},
+    )
+
+    assert response.status_code == 200
+    set_cookie = response.headers["set-cookie"].lower()
+    assert ("; secure" in set_cookie) is secure

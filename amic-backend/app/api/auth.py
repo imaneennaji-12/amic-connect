@@ -38,7 +38,7 @@ def login(request: Request,payload: LoginRequest, response: Response, db: Sessio
         key="amic_token",
         value=token,
         httponly=True,
-        secure=False,       # ⚠️ mettez False pour l'instant, en local (http). On repassera à True en prod.
+        secure=settings.COOKIE_SECURE,
         samesite="lax",     # "lax" en dev, on passera à "strict" en prod
         max_age=settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
         path="/",
@@ -54,5 +54,11 @@ def me(current_admin: Administrator = Depends(get_current_admin)):
 
 @router.post("/logout")
 def logout(response: Response):
-    response.delete_cookie("amic_token", path="/")
+    response.delete_cookie(
+        "amic_token",
+        path="/",
+        secure=settings.COOKIE_SECURE,
+        httponly=True,
+        samesite="lax",
+    )
     return {"message": "Déconnecté"}
