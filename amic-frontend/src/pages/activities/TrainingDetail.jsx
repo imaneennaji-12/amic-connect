@@ -7,7 +7,6 @@ import {
   Languages,
   Users,
   CreditCard,
-  Building2,
   FileText,
   Pencil,
   Trash2,

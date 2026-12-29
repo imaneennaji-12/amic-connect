@@ -9,7 +9,6 @@ import {
   Download,
   Sparkles,
   CheckCircle2,
-  RotateCcw,
 } from "lucide-react";
 import {
   getEvent,
