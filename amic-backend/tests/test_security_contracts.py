@@ -3,10 +3,11 @@ import pytest
 from app.api.deps import get_current_admin
 from app.core.config import settings
 from app.core.limiter import limiter
-from app.core.security import hash_password
+from app.core.security import create_access_token, hash_password
 from app.database.database import get_db
 from app.main import app
 from app.models import Administrator
+from starlette.websockets import WebSocketDisconnect
 
 
 def _route(path: str, method: str = "GET"):
@@ -132,3 +133,35 @@ def test_auth_cookie_secure_attribute_is_configurable(client_and_db, monkeypatch
     assert response.status_code == 200
     set_cookie = response.headers["set-cookie"].lower()
     assert ("; secure" in set_cookie) is secure
+
+
+@pytest.mark.parametrize(
+    ("origin", "should_connect"),
+    [
+        ("http://localhost:5173", True),
+        ("https://untrusted.example", False),
+        (None, False),
+    ],
+)
+def test_websocket_requires_an_allowed_origin(client_and_db, origin, should_connect):
+    client, *_ = client_and_db
+    db_generator = app.dependency_overrides[get_db]()
+    db = next(db_generator)
+    try:
+        admin = db.query(Administrator).first()
+        token = create_access_token({"sub": str(admin.id), "role": admin.role})
+    finally:
+        db_generator.close()
+
+    headers = {"Cookie": f"amic_token={token}"}
+    if origin is not None:
+        headers["Origin"] = origin
+
+    if should_connect:
+        with client.websocket_connect("/ws/notifications", headers=headers) as websocket:
+            websocket.close()
+    else:
+        with pytest.raises(WebSocketDisconnect) as error:
+            with client.websocket_connect("/ws/notifications", headers=headers):
+                pass
+        assert error.value.code == 1008

@@ -22,6 +22,7 @@ from app.core.security import decode_access_token
 from app.models.administrator import Administrator
 from app.database.database import get_db
 from app.api.deps import get_current_admin
+from app.core.config import settings
 from sqlalchemy.orm import Session
 
 
@@ -37,7 +38,7 @@ app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=list(settings.CORS_ORIGINS),
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -105,6 +106,11 @@ async def websocket_notifications(
     websocket: WebSocket,
     db: Session = Depends(get_db),
 ):
+    origin = websocket.headers.get("origin")
+    if origin not in settings.CORS_ORIGINS:
+        await websocket.close(code=1008)
+        return
+
     # Récupérer le cookie d'authentification
     token = websocket.cookies.get("amic_token")
 

@@ -13,6 +13,11 @@ class Settings:
         "yes",
         "on",
     }
+    CORS_ORIGINS: tuple[str, ...] = tuple(
+        origin.strip()
+        for origin in os.getenv("CORS_ORIGINS", "http://localhost:5173").split(",")
+        if origin.strip()
+    )
 
     def __init__(self) -> None:
         if not self.SECRET_KEY:
