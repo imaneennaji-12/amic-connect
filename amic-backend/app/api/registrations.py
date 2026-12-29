@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException, status, BackgroundTasks
 from sqlalchemy.orm import Session
+from sqlalchemy.exc import IntegrityError
 from pydantic import BaseModel, EmailStr, Field
 from typing import Optional, List, Literal
 from datetime import datetime, timezone
@@ -31,6 +32,7 @@ from app.services.brevo_service import (
     send_payment_notice_email,
     send_webinar_confirmation_email,
 )
+from app.services.registration_lock import lock_activity_for_registration
 
 
 router = APIRouter(tags=["registrations"])
@@ -223,6 +225,7 @@ async def public_register(
     if not event:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Événement introuvable ou non publié")
 
+    lock_activity_for_registration(db, event.id)
     if event.capacity_max and len(event.registrations) >= event.capacity_max:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Capacité maximale atteinte pour cet événement.")
 
@@ -260,8 +263,21 @@ async def public_register(
         payment_status="pending",
         custom_answers=payload.custom_answers or None,
     )
+    participant_id = participant.id
     db.add(registration)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError as exc:
+        db.rollback()
+        if db.query(Registration).filter(
+            Registration.participant_id == participant_id,
+            Registration.activity_id == event.id,
+        ).first():
+            raise HTTPException(
+                status.HTTP_400_BAD_REQUEST,
+                "Vous êtes déjà inscrit à cet événement.",
+            ) from exc
+        raise
     db.refresh(registration)
 
 # Envoyer une notification aux administrateurs connectés
@@ -540,6 +556,7 @@ async def public_register_training(
     if not training:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Formation introuvable ou non publiée")
 
+    lock_activity_for_registration(db, training.id)
     if training.capacity_max and len(training.registrations) >= training.capacity_max:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Capacité maximale atteinte pour cette formation.")
 
@@ -577,8 +594,21 @@ async def public_register_training(
         payment_status="pending",
         custom_answers=payload.custom_answers or None,
     )
+    participant_id = participant.id
     db.add(registration)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError as exc:
+        db.rollback()
+        if db.query(Registration).filter(
+            Registration.participant_id == participant_id,
+            Registration.activity_id == training.id,
+        ).first():
+            raise HTTPException(
+                status.HTTP_400_BAD_REQUEST,
+                "Vous êtes déjà inscrit à cette formation.",
+            ) from exc
+        raise
     db.refresh(registration)
         # Envoyer une notification aux administrateurs connectés
     await notification_manager.broadcast({
@@ -846,6 +876,7 @@ async def public_register_webinar(
     if not webinar:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Webinaire introuvable ou non publié")
 
+    lock_activity_for_registration(db, webinar.id)
     if webinar.capacity_max and len(webinar.registrations) >= webinar.capacity_max:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Capacité maximale atteinte pour ce webinaire.")
 
@@ -883,8 +914,21 @@ async def public_register_webinar(
         payment_status="pending",
         custom_answers=payload.custom_answers or None,
     )
+    participant_id = participant.id
     db.add(registration)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError as exc:
+        db.rollback()
+        if db.query(Registration).filter(
+            Registration.participant_id == participant_id,
+            Registration.activity_id == webinar.id,
+        ).first():
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Vous êtes déjà inscrit à ce webinaire.",
+            ) from exc
+        raise
     db.refresh(registration)
         # Envoyer une notification aux administrateurs connectés
     await notification_manager.broadcast({
