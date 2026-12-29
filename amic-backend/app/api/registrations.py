@@ -180,7 +180,7 @@ def update_registration(
             pdf_filename,
         )
 
-        if event.is_paid:
+        if event.is_paid and reg.payment_status != "paid":
             payment_pdf_buffer, payment_pdf_filename = build_payment_notice_pdf(event, reg)
             payment_pdf_content = payment_pdf_buffer.getvalue()
             amount = f"{event.price:.2f}"
@@ -497,19 +497,20 @@ def update_training_registration(
             pdf_filename,
         )
 
-        payment_pdf_buffer, payment_pdf_filename = build_payment_notice_pdf(training, reg)
-        payment_pdf_content = payment_pdf_buffer.getvalue()
-        amount = f"{training.price:.2f}"
+        if training.is_paid and reg.payment_status != "paid":
+            payment_pdf_buffer, payment_pdf_filename = build_payment_notice_pdf(training, reg)
+            payment_pdf_content = payment_pdf_buffer.getvalue()
+            amount = f"{training.price:.2f}"
 
-        background_tasks.add_task(
-            send_payment_notice_email,
-            reg.participant.email,
-            recipient_name,
-            training.title,
-            amount,
-            payment_pdf_content,
-            payment_pdf_filename,
-        )
+            background_tasks.add_task(
+                send_payment_notice_email,
+                reg.participant.email,
+                recipient_name,
+                training.title,
+                amount,
+                payment_pdf_content,
+                payment_pdf_filename,
+            )
 
     return RegistrationOut(
         id=reg.id,

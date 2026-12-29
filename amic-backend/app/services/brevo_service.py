@@ -1,4 +1,5 @@
 import base64
+import html
 import logging
 import os
 
@@ -86,7 +87,27 @@ def send_email(
     }
 
     response = httpx.post(BREVO_API_URL, json=payload, headers=headers, timeout=10)
-    response.raise_for_status()
+    try:
+        response.raise_for_status()
+    except httpx.HTTPStatusError as exc:
+        provider_code = "unknown"
+        provider_message = "No error details returned"
+        try:
+            error_body = exc.response.json()
+            if isinstance(error_body, dict):
+                provider_code = str(error_body.get("code", provider_code))[:100]
+                provider_message = str(
+                    error_body.get("message", provider_message)
+                )[:300]
+        except (ValueError, TypeError):
+            pass
+        logger.error(
+            "Brevo a refusé l'envoi (HTTP %s, code=%s): %s",
+            response.status_code,
+            provider_code,
+            provider_message,
+        )
+        raise
 
     return response.json()
 
@@ -152,8 +173,12 @@ def send_registration_confirmation_email(
     attachment_content: bytes | None = None,
     attachment_name: str | None = None,
 ):
+    recipient_name = html.escape(recipient_name)
+    activity_title = html.escape(activity_title)
+    activity_date = html.escape(activity_date)
     location_row = ""
     if activity_location:
+        activity_location = html.escape(activity_location)
         location_row = f"""
         <tr>
           <td style="padding:6px 0; font-family:Arial, Helvetica, sans-serif; font-size:14px; color:{AMIC_NAVY};">
@@ -173,7 +198,7 @@ def send_registration_confirmation_email(
 
       <p style="margin:0 0 16px; font-family:Arial, Helvetica, sans-serif; font-size:14px; color:{AMIC_NAVY}; line-height:1.6;">
         Bonjour {recipient_name},<br><br>
-        Nous avons le plaisir de vous confirmer votre inscription à cet événement organisé par l'AMIC.
+        Nous avons le plaisir de vous confirmer votre inscription à cette activité organisée par l'AMIC.
       </p>
 
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:#f9fafb; border-radius:8px; padding:16px 20px; margin:0 0 20px;">
@@ -185,9 +210,7 @@ def send_registration_confirmation_email(
         {location_row}
       </table>
 
-      <p style="margin:0 0 4px; font-family:Arial, Helvetica, sans-serif; font-size:14px; color:{AMIC_NAVY}; line-height:1.6;">
-        Vous trouverez ci-joint la fiche complète de l'événement au format PDF.
-      </p>
+      {f'<p style="margin:0 0 4px; font-family:Arial, Helvetica, sans-serif; font-size:14px; color:{AMIC_NAVY}; line-height:1.6;">La fiche complète de l’activité est jointe à cet email au format PDF.</p>' if attachment_content else ''}
 
       <p style="margin:24px 0 0; font-family:Arial, Helvetica, sans-serif; font-size:14px; color:{AMIC_NAVY};">
         Cordialement,<br>
@@ -235,6 +258,9 @@ def send_payment_notice_email(
     attachment_content: bytes,
     attachment_name: str,
 ):
+    recipient_name = html.escape(recipient_name)
+    activity_title = html.escape(activity_title)
+    amount = html.escape(amount)
     inner_html = f"""
       <p style="margin:0 0 4px; font-family:Arial, Helvetica, sans-serif; font-size:12px; font-weight:bold; letter-spacing:0.05em; text-transform:uppercase; color:{AMIC_RED};">
         Paiement
@@ -324,6 +350,13 @@ def send_webinar_confirmation_email(
     attachment_content: bytes | None = None,
     attachment_name: str | None = None,
 ):
+    recipient_name = html.escape(recipient_name)
+    webinar_title = html.escape(webinar_title)
+    activity_date = html.escape(activity_date)
+    platform = html.escape(platform) if platform else None
+    meeting_url = html.escape(meeting_url, quote=True) if meeting_url else None
+    meeting_password = html.escape(meeting_password) if meeting_password else None
+    access_instructions = html.escape(access_instructions) if access_instructions else None
     platform_row = ""
     if platform:
         platform_row = f"""

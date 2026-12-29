@@ -9,7 +9,7 @@ from app.models.speaker import Speaker
 from app.models.program_item import ProgramItem
 from app.models.activity import ActivityStatus
 from app.models.administrator import Administrator
-from app.schemas.event import EventCreate, EventOut, EventListOut
+from app.schemas.event import EventCreate, EventOut, EventListOut, PublicEventOut
 from app.api.deps import get_current_admin
 import os
 import uuid
@@ -165,7 +165,7 @@ def get_event(
 # IMPORTANT : mets cette route dans un routeur SANS Depends(get_current_admin),
 # ou colle-la dans events.py mais sans la dépendance current_admin (comme ici).
 # ---------------------------------------------------------------------------
-@router.get("/public/token/{token}", response_model=EventOut)
+@router.get("/public/token/{token}", response_model=PublicEventOut)
 def get_public_event_by_token(token: str, db: Session = Depends(get_db)):
     event = (
         db.query(Event)

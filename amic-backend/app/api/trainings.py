@@ -16,6 +16,7 @@ from app.schemas.training import (
     TrainingCreate,
     TrainingOut,
     TrainingListOut,
+    PublicTrainingOut,
 )
 from app.models.speaker import Speaker
 from app.models.program_item import ProgramItem
@@ -256,7 +257,7 @@ def list_trainings(
 # =========================================================
 # DÉTAIL D'UNE FORMATION
 # =========================================================
-@router.get("/public/{token}", response_model=TrainingOut)
+@router.get("/public/{token}", response_model=PublicTrainingOut)
 def get_public_training(
     token: str,
     db: Session = Depends(get_db),

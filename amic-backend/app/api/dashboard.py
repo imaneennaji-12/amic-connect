@@ -4,7 +4,9 @@ from fastapi import APIRouter, Depends
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 
+from app.api.deps import get_current_admin
 from app.database.database import get_db
+from app.models.administrator import Administrator
 from app.models.activity import Activity, ActivityStatus
 from app.models.registration import Registration
 
@@ -17,6 +19,7 @@ router = APIRouter(
 @router.get("")
 def get_dashboard(
     db: Session = Depends(get_db),
+    current_admin: Administrator = Depends(get_current_admin),
 ):
     now = datetime.now()
 

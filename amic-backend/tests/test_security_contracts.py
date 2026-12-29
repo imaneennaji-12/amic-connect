@@ -1,0 +1,75 @@
+from app.api.deps import get_current_admin
+from app.main import app
+
+
+def _route(path: str, method: str = "GET"):
+    for route in app.routes:
+        if getattr(route, "path", None) == path and method in getattr(route, "methods", set()):
+            return route
+    raise AssertionError(f"Route {method} {path} introuvable")
+
+
+def _dependency_callables(route):
+    result = []
+    pending = list(route.dependant.dependencies)
+    while pending:
+        dependency = pending.pop()
+        result.append(dependency.call)
+        pending.extend(dependency.dependencies)
+    return result
+
+
+def test_dashboard_requires_admin_authentication(client):
+    response = client.get("/api/dashboard")
+
+    assert response.status_code == 401
+
+
+def test_email_test_endpoint_requires_admin_authentication():
+    # Contrat vérifié sans appeler l'endpoint, qui pourrait envoyer un vrai email.
+    route = _route("/api/test-brevo", "POST")
+
+    assert get_current_admin in _dependency_callables(route)
+
+
+def test_public_event_does_not_expose_bank_details(client_and_db):
+    client, event, _, _ = client_and_db
+
+    response = client.get(f"/api/events/public/token/{event.public_token}")
+
+    assert response.status_code == 200
+    body = response.json()
+    for secret_field in (
+        "payment_beneficiary",
+        "payment_bank",
+        "payment_rib",
+        "payment_swift",
+    ):
+        assert secret_field not in body
+
+
+def test_public_training_does_not_expose_bank_details(client_and_db):
+    client, _, training, _ = client_and_db
+
+    response = client.get(f"/api/trainings/public/{training.public_token}")
+
+    assert response.status_code == 200
+    body = response.json()
+    for secret_field in (
+        "payment_beneficiary",
+        "payment_bank",
+        "payment_rib",
+        "payment_swift",
+    ):
+        assert secret_field not in body
+
+
+def test_public_webinar_does_not_expose_meeting_credentials(client_and_db):
+    client, _, _, webinar = client_and_db
+
+    response = client.get(f"/api/webinars/public/{webinar.public_token}")
+
+    assert response.status_code == 200
+    body = response.json()
+    assert "meeting_url" not in body
+    assert "meeting_password" not in body

@@ -14,6 +14,7 @@ from app.schemas.webinar import (
     WebinarCreate,
     WebinarOut,
     WebinarListOut,
+    PublicWebinarOut,
 )
 
 # À adapter selon l'emplacement réel de ta dépendance admin
@@ -170,7 +171,7 @@ def list_webinars(
 
 @router.get(
     "/public/{token}",
-    response_model=WebinarOut,
+    response_model=PublicWebinarOut,
 )
 def get_public_webinar(
     token: str,

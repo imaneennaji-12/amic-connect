@@ -58,10 +58,7 @@ export default function App() {
                 path="/activities/trainings/:id"
                 element={<TrainingDetail />}
               />
-              <Route
-                path="/activities/trainings/new"
-                element={<TrainingCreate />}
-              />
+
               <Route
                 path="/activities/trainings/:id/edit"
                 element={<TrainingCreate />}
