@@ -19,6 +19,7 @@ from app.schemas.webinar import (
 
 # À adapter selon l'emplacement réel de ta dépendance admin
 from app.api.deps import get_current_admin
+from app.services.upload_validation import read_validated_image
 
 
 router = APIRouter(
@@ -27,7 +28,6 @@ router = APIRouter(
 )
 SPEAKER_UPLOAD_DIR = "uploads/speakers"
 os.makedirs(SPEAKER_UPLOAD_DIR, exist_ok=True)
-SPEAKER_ALLOWED_TYPES = {"image/jpeg", "image/png", "image/webp"}
 SPEAKER_MAX_SIZE_MB = 5
 
 # ============================================================
@@ -426,7 +426,7 @@ def update_webinar_status(
 
     return webinar
 @router.post("/speakers/{speaker_id}/photo")
-def upload_speaker_photo(
+async def upload_speaker_photo(
     speaker_id: int,
     file: UploadFile = File(...),
     db: Session = Depends(get_db),
@@ -436,20 +436,10 @@ def upload_speaker_photo(
     if not speaker:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Intervenant introuvable")
 
-    if file.content_type not in SPEAKER_ALLOWED_TYPES:
-        raise HTTPException(
-            status.HTTP_400_BAD_REQUEST,
-            "Format d'image non supporté (jpeg, png ou webp uniquement).",
-        )
-
-    contents = file.file.read()
-    if len(contents) > SPEAKER_MAX_SIZE_MB * 1024 * 1024:
-        raise HTTPException(
-            status.HTTP_400_BAD_REQUEST,
-            f"L'image dépasse la taille maximale de {SPEAKER_MAX_SIZE_MB} Mo.",
-        )
-
-    ext = file.filename.rsplit(".", 1)[-1].lower()
+    contents, ext = await read_validated_image(
+        file,
+        max_size_bytes=SPEAKER_MAX_SIZE_MB * 1024 * 1024,
+    )
     filename = f"{uuid.uuid4().hex}.{ext}"
     path = os.path.join(SPEAKER_UPLOAD_DIR, filename)
 

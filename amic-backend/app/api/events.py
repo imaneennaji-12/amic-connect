@@ -11,6 +11,7 @@ from app.models.activity import ActivityStatus
 from app.models.administrator import Administrator
 from app.schemas.event import EventCreate, EventOut, EventListOut, PublicEventOut
 from app.api.deps import get_current_admin
+from app.services.upload_validation import read_validated_image
 import os
 import uuid
 from fastapi import UploadFile, File
@@ -18,7 +19,6 @@ from fastapi import UploadFile, File
 UPLOAD_DIR = "uploads/events"
 os.makedirs(UPLOAD_DIR, exist_ok=True)
  
-ALLOWED_IMAGE_TYPES = {"image/jpeg", "image/png", "image/webp"}
 MAX_IMAGE_SIZE_MB = 5
 
 router = APIRouter(prefix="/api/events", tags=["events"])
@@ -104,7 +104,7 @@ def list_events(
     ]
 
 @router.post("/{event_id}/image", response_model=EventOut)
-def upload_event_image(
+async def upload_event_image(
     event_id: int,
     file: UploadFile = File(...),
     db: Session = Depends(get_db),
@@ -114,20 +114,10 @@ def upload_event_image(
     if not event:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Événement introuvable")
  
-    if file.content_type not in ALLOWED_IMAGE_TYPES:
-        raise HTTPException(
-            status.HTTP_400_BAD_REQUEST,
-            "Format d'image non supporté (jpeg, png ou webp uniquement).",
-        )
- 
-    contents = file.file.read()
-    if len(contents) > MAX_IMAGE_SIZE_MB * 1024 * 1024:
-        raise HTTPException(
-            status.HTTP_400_BAD_REQUEST,
-            f"L'image dépasse la taille maximale de {MAX_IMAGE_SIZE_MB} Mo.",
-        )
- 
-    ext = file.filename.rsplit(".", 1)[-1].lower()
+    contents, ext = await read_validated_image(
+        file,
+        max_size_bytes=MAX_IMAGE_SIZE_MB * 1024 * 1024,
+    )
     filename = f"{uuid.uuid4().hex}.{ext}"
     path = os.path.join(UPLOAD_DIR, filename)
  

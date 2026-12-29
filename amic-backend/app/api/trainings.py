@@ -22,6 +22,7 @@ from app.models.speaker import Speaker
 from app.models.program_item import ProgramItem
 
 from app.api.deps import get_current_admin
+from app.services.upload_validation import read_validated_image
 
 class StatusUpdate(BaseModel):
     status: ActivityStatus
@@ -31,12 +32,6 @@ router = APIRouter(
 )
 UPLOAD_DIR = "uploads/trainings"
 MAX_IMAGE_SIZE_MB = 5
-
-ALLOWED_IMAGE_TYPES = {
-    "image/jpeg",
-    "image/png",
-    "image/webp",
-}
 
 # =========================================================
 # CRÉER UNE FORMATION
@@ -152,29 +147,10 @@ async def upload_training_image(
             detail="Formation introuvable",
         )
 
-    if file.content_type not in ALLOWED_IMAGE_TYPES:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Format d'image non autorisé. Utilisez JPG, PNG ou WEBP.",
-        )
-
-    contents = await file.read()
-
     max_size = MAX_IMAGE_SIZE_MB * 1024 * 1024
-
-    if len(contents) > max_size:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"L'image ne doit pas dépasser {MAX_IMAGE_SIZE_MB} Mo.",
-        )
+    contents, extension = await read_validated_image(file, max_size_bytes=max_size)
 
     os.makedirs(UPLOAD_DIR, exist_ok=True)
-
-    extension = {
-        "image/jpeg": ".jpg",
-        "image/png": ".png",
-        "image/webp": ".webp",
-    }[file.content_type]
 
     filename = f"{uuid.uuid4().hex}{extension}"
 
