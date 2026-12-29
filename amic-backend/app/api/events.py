@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, status, Query
+from fastapi import APIRouter, Depends, HTTPException, status, Query, Form
 from sqlalchemy.orm import Session, joinedload
 from sqlalchemy import or_
 from typing import Optional, List
@@ -11,9 +11,13 @@ from app.models.activity import ActivityStatus
 from app.models.administrator import Administrator
 from app.schemas.event import EventCreate, EventOut, EventListOut, PublicEventOut
 from app.api.deps import get_current_admin
-from app.services.upload_validation import read_validated_image
+from app.services.upload_validation import (
+    parse_activity_payload,
+    read_validated_image,
+    remove_stored_image,
+    store_image,
+)
 import os
-import uuid
 from fastapi import UploadFile, File
  
 UPLOAD_DIR = "uploads/events"
@@ -25,15 +29,28 @@ router = APIRouter(prefix="/api/events", tags=["events"])
 
 
 @router.post("/", response_model=EventOut, status_code=status.HTTP_201_CREATED)
-def create_event(
-    payload: EventCreate,
+async def create_event(
+    payload: str = Form(...),
+    file: UploadFile | None = File(None),
     db: Session = Depends(get_db),
     current_admin: Administrator = Depends(get_current_admin),
 ):
+    payload = parse_activity_payload(payload, EventCreate)
+    if file is None:
+        raise HTTPException(
+            status.HTTP_400_BAD_REQUEST,
+            "L'image de couverture est obligatoire pour créer un événement.",
+        )
+    contents, extension = await read_validated_image(
+        file,
+        max_size_bytes=MAX_IMAGE_SIZE_MB * 1024 * 1024,
+    )
+    image_url, image_path = store_image(contents, extension, UPLOAD_DIR)
+
     event = Event(
         title=payload.title,
         description=payload.description,
-        image=payload.image,
+        image=image_url,
         category=payload.category,
         start_datetime=payload.start_datetime,
         end_datetime=payload.end_datetime,
@@ -65,9 +82,14 @@ def create_event(
     for item_data in payload.program_items:
         event.program_items.append(ProgramItem(**item_data.model_dump()))
 
-    db.add(event)
-    db.commit()
-    db.refresh(event)
+    try:
+        db.add(event)
+        db.commit()
+        db.refresh(event)
+    except Exception:
+        db.rollback()
+        remove_stored_image(image_path)
+        raise
 
     return event
 
@@ -118,21 +140,19 @@ async def upload_event_image(
         file,
         max_size_bytes=MAX_IMAGE_SIZE_MB * 1024 * 1024,
     )
-    filename = f"{uuid.uuid4().hex}.{ext}"
-    path = os.path.join(UPLOAD_DIR, filename)
+    image_url, path = store_image(contents, ext, UPLOAD_DIR)
  
-    with open(path, "wb") as f:
-        f.write(contents)
- 
-    # Supprime l'ancienne image si elle existe, pour ne pas accumuler des fichiers orphelins
-    if event.image:
-        old_path = event.image.lstrip("/")
-        if os.path.exists(old_path):
-            os.remove(old_path)
- 
-    event.image = f"/uploads/events/{filename}"
-    db.commit()
-    db.refresh(event)
+    old_path = event.image.lstrip("/") if event.image else None
+    event.image = image_url
+    try:
+        db.commit()
+        db.refresh(event)
+    except Exception:
+        db.rollback()
+        remove_stored_image(path)
+        raise
+    if old_path and os.path.isfile(old_path):
+        os.remove(old_path)
  
     return event
  

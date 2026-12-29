@@ -24,6 +24,7 @@ import {
   uploadEventImage,
   downloadEventFiche,
 } from "../../api/eventsApi";
+import { validateCoverImage } from "../../utils/coverImage";
 import "./EventCreate.css";
 
 const STEPS = [
@@ -189,6 +190,7 @@ export default function EventCreate() {
     DEFAULT_REGISTRATION_FIELDS,
   );
   const [createdEvent, setCreatedEvent] = useState(null);
+  const [imageError, setImageError] = useState("");
   const [linkCopied, setLinkCopied] = useState(false);
   const [addingField, setAddingField] = useState(false);
   const [newFieldLabel, setNewFieldLabel] = useState("");
@@ -347,6 +349,13 @@ export default function EventCreate() {
         : undefined;
 
       const imageFile = data.image?.[0];
+      const imageValidationError = validateCoverImage(imageFile, !isEditMode);
+      if (imageValidationError) {
+        setImageError(imageValidationError);
+        setCurrentStep(0);
+        return;
+      }
+      setImageError("");
 
       const { image, ...rest } = data;
 
@@ -382,9 +391,9 @@ export default function EventCreate() {
 
       const event = isEditMode
         ? await updateEvent(id, payload)
-        : await createEvent(payload);
+        : await createEvent(payload, imageFile);
 
-      if (imageFile) {
+      if (isEditMode && imageFile) {
         await uploadEventImage(event.id, imageFile);
       }
 
@@ -394,6 +403,12 @@ export default function EventCreate() {
         setCreatedEvent(event);
       }
     } catch (err) {
+      setImageError(
+        typeof err.response?.data?.detail === "string"
+          ? err.response.data.detail
+          : "L’enregistrement a échoué. Vérifie l’image et réessaie.",
+      );
+      setCurrentStep(0);
       console.error(
         "Erreur lors de l'enregistrement de l'événement :",
         err.response?.data || err,
@@ -568,6 +583,11 @@ export default function EventCreate() {
                   className="speaker-photo-file"
                   {...register("image")}
                 />
+                {imageError && (
+                  <span className="form-error" role="alert">
+                    {imageError}
+                  </span>
+                )}
               </div>
               <div className="form-group">
                 <label>Titre *</label>

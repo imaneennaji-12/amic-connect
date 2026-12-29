@@ -1,7 +1,11 @@
 import axiosClient from "./axiosClient";
+import { createActivityFormData } from "../utils/coverImage";
 
-export async function createTraining(trainingData) {
-  const response = await axiosClient.post("/api/trainings/", trainingData);
+export async function createTraining(trainingData, imageFile) {
+  const response = await axiosClient.post(
+    "/api/trainings/",
+    createActivityFormData(trainingData, imageFile),
+  );
 
   return response.data;
 }
@@ -105,11 +109,6 @@ export async function uploadTrainingImage(trainingId, file) {
   const response = await axiosClient.post(
     `/api/trainings/${trainingId}/image`,
     formData,
-    {
-      headers: {
-        "Content-Type": "multipart/form-data",
-      },
-    },
   );
 
   return response.data;

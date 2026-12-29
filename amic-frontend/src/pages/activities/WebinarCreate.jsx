@@ -9,7 +9,9 @@ import {
   updateWebinar,
   getWebinar,
   uploadSpeakerPhoto,
+  uploadWebinarImage,
 } from "../../api/webinarsApi";
+import { validateCoverImage } from "../../utils/coverImage";
 const STEPS = [
   { key: "general", label: "Informations générales" },
   { key: "access", label: "Accès au webinaire" },
@@ -26,6 +28,7 @@ export default function WebinarCreate() {
   const { id } = useParams();
   const isEditMode = Boolean(id);
   const [currentStep, setCurrentStep] = useState(0);
+  const [imageError, setImageError] = useState("");
 
   const { register, watch, getValues, control, handleSubmit, reset } = useForm({
     defaultValues: {
@@ -264,6 +267,15 @@ export default function WebinarCreate() {
 
   const handleCreateWebinar = async (data) => {
     try {
+      const imageFile = data.image?.[0];
+      const imageValidationError = validateCoverImage(imageFile, !isEditMode);
+      if (imageValidationError) {
+        setImageError(imageValidationError);
+        setCurrentStep(0);
+        return;
+      }
+      setImageError("");
+
       // =====================================================
       // VALIDATIONS MINIMALES
       // =====================================================
@@ -369,8 +381,6 @@ export default function WebinarCreate() {
 
         category: data.category || null,
 
-        image: null,
-
         start_datetime: startDatetime,
         end_datetime: endDatetime,
 
@@ -420,7 +430,11 @@ export default function WebinarCreate() {
 
       const savedWebinar = isEditMode
         ? await updateWebinar(id, payload)
-        : await createWebinar(payload);
+        : await createWebinar(payload, imageFile);
+
+      if (isEditMode && imageFile) {
+        await uploadWebinarImage(savedWebinar.id, imageFile);
+      }
 
       // Upload des photos, en associant chaque fichier local à l'intervenant
       // enregistré côté backend (même ordre que celui envoyé dans payload.speakers).
@@ -450,6 +464,12 @@ export default function WebinarCreate() {
       console.error("Erreur création webinaire :", error);
 
       const detail = error?.response?.data?.detail;
+      setImageError(
+        typeof detail === "string"
+          ? detail
+          : "L’enregistrement a échoué. Vérifie l’image et réessaie.",
+      );
+      setCurrentStep(0);
 
       if (Array.isArray(detail)) {
         alert(detail.map((item) => item.msg).join("\n"));
@@ -568,6 +588,14 @@ export default function WebinarCreate() {
                 className="webinar-image-file"
                 {...register("image")}
               />
+              {imageError && (
+                <span
+                  role="alert"
+                  style={{ display: "block", color: "#b42318", marginTop: "0.35rem" }}
+                >
+                  {imageError}
+                </span>
+              )}
             </div>
 
             {/* TITRE */}

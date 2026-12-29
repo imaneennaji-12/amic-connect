@@ -1,7 +1,10 @@
 from io import BytesIO
+import os
+import uuid
 
 from fastapi import HTTPException, UploadFile, status
 from PIL import Image, UnidentifiedImageError
+from pydantic import BaseModel, ValidationError
 
 
 IMAGE_TYPES = {
@@ -48,3 +51,27 @@ async def read_validated_image(
         )
 
     return contents, {"JPEG": ".jpg", "PNG": ".png", "WEBP": ".webp"}[actual_format]
+
+
+def store_image(contents: bytes, extension: str, upload_dir: str) -> tuple[str, str]:
+    os.makedirs(upload_dir, exist_ok=True)
+    filename = f"{uuid.uuid4().hex}{extension}"
+    path = os.path.join(upload_dir, filename)
+    with open(path, "xb") as image_file:
+        image_file.write(contents)
+    return f"/uploads/{os.path.basename(upload_dir)}/{filename}", path
+
+
+def remove_stored_image(path: str | None) -> None:
+    if path and os.path.isfile(path):
+        os.remove(path)
+
+
+def parse_activity_payload(payload: str, schema: type[BaseModel]) -> BaseModel:
+    try:
+        return schema.model_validate_json(payload)
+    except ValidationError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=[error["msg"] for error in exc.errors()],
+        ) from exc

@@ -1,7 +1,11 @@
 import axiosClient from "./axiosClient";
+import { createActivityFormData } from "../utils/coverImage";
 
-export async function createWebinar(webinarData) {
-  const response = await axiosClient.post("/api/webinars/", webinarData);
+export async function createWebinar(webinarData, imageFile) {
+  const response = await axiosClient.post(
+    "/api/webinars/",
+    createActivityFormData(webinarData, imageFile),
+  );
   return response.data;
 }
 
@@ -116,7 +120,13 @@ export async function uploadSpeakerPhoto(speakerId, file) {
   const response = await axiosClient.post(
     `/api/webinars/speakers/${speakerId}/photo`,
     formData,
-    { headers: { "Content-Type": "multipart/form-data" } },
   );
+  return response.data;
+}
+
+export async function uploadWebinarImage(webinarId, file) {
+  const formData = new FormData();
+  formData.append("file", file);
+  const response = await axiosClient.post(`/api/webinars/${webinarId}/image`, formData);
   return response.data;
 }
