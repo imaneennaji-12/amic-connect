@@ -4,6 +4,7 @@ import { Video, ChevronRight, ImagePlus, Trash2, Plus } from "lucide-react";
 import { useForm, useFieldArray } from "react-hook-form";
 
 import "./WebinarCreate.css";
+import "./ActivityPages.css";
 import {
   createWebinar,
   updateWebinar,
