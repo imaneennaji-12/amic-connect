@@ -27,6 +27,7 @@ import {
 } from "../../api/trainingsApi";
 
 import "./TrainingDetail.css";
+import "./ActivityPages.css";
 
 const STATUS_LABELS = {
   draft: "Brouillon",
