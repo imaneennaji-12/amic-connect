@@ -1,0 +1,375 @@
+/* Couche visuelle commune aux formulaires et aux pages de détail. */
+:where(.event-create, .training-create, .webinar-create,
+  .event-detail, .training-detail, .webinar-detail) {
+  --activity-red: var(--amic-red, #dd001f);
+  --activity-ink: var(--amic-navy, #101828);
+  --activity-muted: #667085;
+  --activity-border: #e4e7ec;
+  color: var(--activity-ink);
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+:where(.event-create, .training-create, .webinar-create) {
+  width: 100%;
+  max-width: 820px;
+  min-width: 0;
+  margin: 0 auto;
+}
+
+:where(.event-create, .training-create, .webinar-create) :is(h1, h2, h3, p) {
+  text-align: left;
+}
+
+:where(.event-create-breadcrumb, .training-create-breadcrumb, .webinar-create-breadcrumb,
+  .event-detail-breadcrumb, .training-detail-breadcrumb, .webinar-detail-breadcrumb) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin: 0 0 20px;
+  color: var(--activity-muted);
+  font-size: 13px;
+}
+
+:where(.event-create-breadcrumb, .training-create-breadcrumb, .webinar-create-breadcrumb) h1 {
+  margin: 0;
+  color: var(--activity-ink);
+  font-size: 22px;
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: 0;
+}
+
+:where(.breadcrumb-back, .event-detail-breadcrumb button, .training-detail-breadcrumb button, .webinar-detail-breadcrumb button) {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--activity-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+:where(.breadcrumb-back, .event-detail-breadcrumb button, .training-detail-breadcrumb button, .webinar-detail-breadcrumb button):hover {
+  color: var(--activity-red);
+}
+
+:where(.event-create, .training-create, .webinar-create) .wizard-tabs {
+  width: 100%;
+  gap: 6px;
+  margin-bottom: 20px;
+  padding: 0 0 4px;
+  border-bottom: 1px solid var(--activity-border);
+  scrollbar-width: thin;
+}
+
+:where(.event-create, .training-create, .webinar-create) .wizard-tab {
+  min-height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: #475467;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+:where(.event-create, .training-create, .webinar-create) .wizard-tab:hover {
+  border-color: transparent;
+  color: var(--activity-ink);
+}
+
+:where(.event-create, .training-create, .webinar-create) .wizard-tab-active {
+  border-bottom-color: var(--activity-red);
+  background: transparent;
+  color: var(--activity-ink);
+  box-shadow: none;
+  font-weight: 600;
+}
+
+:where(.event-create, .training-create, .webinar-create) .wizard-tab-done {
+  border-bottom-color: transparent;
+  background: #ecfdf3;
+  color: #067647;
+}
+
+:where(.form-section, .training-form-section, .webinar-form-section,
+  .training-review-section, .webinar-review-section,
+  .event-detail-header, .training-detail-header, .webinar-detail-header,
+  .event-detail-content, .training-detail-content, .webinar-detail-content) {
+  min-width: 0;
+  margin-bottom: 16px;
+  padding: 20px;
+  border: 1px solid var(--activity-border);
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: none;
+}
+
+:where(.form-section, .training-form-section, .webinar-form-section) > h2,
+:where(.training-review-section-title, .webinar-review-section-title) {
+  margin: 0 0 18px;
+  padding: 0 0 12px;
+  border-bottom: 1px solid var(--activity-border);
+  color: var(--activity-ink);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+:where(.form-group, .training-form-group, .webinar-form-group) {
+  min-width: 0;
+  margin-bottom: 16px;
+}
+
+:where(.form-group, .training-form-group, .webinar-form-group) label {
+  display: block;
+  margin-bottom: 6px;
+  color: #344054;
+  font-size: 13px;
+  font-weight: 550;
+}
+
+:where(.form-group, .training-form-group, .webinar-form-group) :is(input:not([type="checkbox"]), textarea, select) {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 9px 12px;
+  border: 1px solid #d0d5dd;
+  border-radius: 6px;
+  outline: 0;
+  background-color: #fff;
+  color: var(--activity-ink);
+  font: inherit;
+  font-size: 13px;
+  box-shadow: none;
+}
+
+:where(.form-group, .training-form-group, .webinar-form-group) textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+:where(.form-group, .training-form-group, .webinar-form-group) :is(input, textarea, select):focus-visible {
+  border-color: var(--activity-red);
+  box-shadow: 0 0 0 2px rgb(221 0 31 / 10%);
+}
+
+:where(.form-row, .training-form-row, .webinar-form-row) {
+  min-width: 0;
+  gap: 14px;
+}
+
+:where(.form-error, .activity-image-error) {
+  color: #b42318;
+  font-size: 12px;
+}
+
+:where(.btn-submit, .webinar-button-primary, .btn-validate) {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--activity-red);
+  border-radius: 6px;
+  background: var(--activity-red);
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+:where(.btn-submit, .webinar-button-primary, .btn-validate):hover:not(:disabled) {
+  border-color: var(--amic-red-dark, #b40019);
+  background: var(--amic-red-dark, #b40019);
+}
+
+:where(.btn-cancel, .webinar-button-secondary, .training-detail-edit-button, .webinar-detail-edit-button) {
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid #d0d5dd;
+  border-radius: 6px;
+  background: #fff;
+  color: #344054;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 550;
+  cursor: pointer;
+}
+
+:where(.btn-cancel, .webinar-button-secondary, .training-detail-edit-button, .webinar-detail-edit-button):hover {
+  border-color: #98a2b3;
+  background: #f9fafb;
+}
+
+:where(.btn-add, .btn-add-session, .btn-add-field, .training-add-field, .training-add-person,
+  .webinar-add-button, .webinar-add-field) {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--activity-border);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--activity-ink);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+:where(.btn-add, .btn-add-session, .btn-add-field, .training-add-field, .training-add-person,
+  .webinar-add-button, .webinar-add-field):hover {
+  border-color: #d0d5dd;
+  background: #f9fafb;
+}
+
+:where(.form-actions, .webinar-form-actions) {
+  gap: 8px;
+  margin-top: 18px;
+}
+
+:where(.badge, .badge-required, .badge-optional, .training-registration-required,
+  .training-registration-optional, .webinar-registration-required, .webinar-registration-optional) {
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+:where(.event-detail, .training-detail, .webinar-detail) {
+  max-width: 1040px;
+  min-width: 0;
+  margin: 0 auto;
+  text-align: left;
+}
+
+:where(.event-detail-header, .training-detail-header, .webinar-detail-header) {
+  border-radius: 8px;
+}
+
+:where(.event-detail-header, .training-detail-header, .webinar-detail-header) h1 {
+  margin: 0 0 12px;
+  color: var(--activity-ink);
+  font-size: 24px;
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: 0;
+}
+
+:where(.event-detail-tabs, .training-detail-tabs, .webinar-detail-tabs) {
+  gap: 4px;
+  margin-bottom: 16px;
+  border-color: var(--activity-border);
+}
+
+:where(.event-detail-tab, .training-detail-tab, .webinar-detail-tab) {
+  min-height: 40px;
+  padding: 0 12px;
+  border-bottom-width: 2px;
+  color: #475467;
+  font-size: 13px;
+}
+
+:where(.event-detail-tab-active, .training-detail-tab-active, .webinar-detail-tab-active) {
+  border-bottom-color: var(--activity-red);
+  color: var(--activity-ink);
+  font-weight: 600;
+}
+
+:where(.event-detail-info-grid, .training-detail-info-grid, .webinar-detail-info-grid,
+  .training-detail-payment-grid, .webinar-detail-access-grid) {
+  gap: 12px;
+}
+
+:where(.event-detail-info-grid, .training-detail-info-grid, .webinar-detail-info-grid,
+  .training-detail-payment-grid, .webinar-detail-access-grid) > div {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid #f2f4f7;
+  border-radius: 6px;
+  background: #f9fafb;
+}
+
+:where(.event-detail-info-label, .training-detail-info-label, .webinar-detail-info-label) {
+  color: var(--activity-muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+:where(.event-detail-loading, .training-detail-loading, .webinar-detail-loading,
+  .event-detail-empty, .training-detail-empty, .webinar-detail-empty,
+  .event-detail-empty-hint, .training-detail-empty-hint, .webinar-detail-empty-hint) {
+  color: var(--activity-muted);
+}
+
+:where(.event-detail-speaker-card, .training-detail-speaker-card, .webinar-detail-speaker-card) {
+  border: 1px solid var(--activity-border);
+  border-radius: 8px;
+  box-shadow: none;
+}
+
+:where(.event-detail-speaker-card, .training-detail-speaker-card, .webinar-detail-speaker-card):hover {
+  border-color: #d0d5dd;
+  box-shadow: 0 2px 6px rgb(16 24 40 / 6%);
+}
+
+:where(.event-detail-registrations-table, .training-registration-fields-table, .webinar-registration-fields-table) {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid var(--activity-border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+:where(.event-detail-registrations-table, .training-registration-fields-table, .webinar-registration-fields-table) th {
+  background: #f9fafb;
+  color: #475467;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+:where(.event-detail-registrations-table, .training-registration-fields-table, .webinar-registration-fields-table) tr:hover td {
+  background: #fcfcfd;
+}
+
+:where(.event-create, .training-create, .webinar-create, .event-detail, .training-detail, .webinar-detail)
+  :is(button, a, input, select, textarea):focus-visible {
+  outline: 2px solid var(--activity-red);
+  outline-offset: 2px;
+}
+
+@media (max-width: 700px) {
+  :where(.event-create, .training-create, .webinar-create, .event-detail, .training-detail, .webinar-detail) {
+    max-width: 100%;
+  }
+
+  :where(.form-section, .training-form-section, .webinar-form-section,
+    .training-review-section, .webinar-review-section,
+    .event-detail-header, .training-detail-header, .webinar-detail-header,
+    .event-detail-content, .training-detail-content, .webinar-detail-content) {
+    padding: 16px;
+  }
+
+  :where(.form-row, .training-form-row, .webinar-form-row) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  :where(.form-actions, .webinar-form-actions) {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  :where(.form-actions, .webinar-form-actions) > button {
+    width: 100%;
+  }
+
+  :where(.event-detail-header-top, .training-detail-header-top, .webinar-detail-header-top,
+    .event-detail-actions, .training-detail-actions, .webinar-detail-actions) {
+    align-items: flex-start;
+  }
+
+  :where(.event-detail-info-grid, .training-detail-info-grid, .webinar-detail-info-grid,
+    .training-detail-payment-grid, .webinar-detail-access-grid) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
