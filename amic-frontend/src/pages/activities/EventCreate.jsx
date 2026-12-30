@@ -26,6 +26,7 @@ import {
 } from "../../api/eventsApi";
 import { validateCoverImage } from "../../utils/coverImage";
 import "./EventCreate.css";
+import "./ActivityPages.css";
 
 const STEPS = [
   { key: "general", label: "Informations générales" },
