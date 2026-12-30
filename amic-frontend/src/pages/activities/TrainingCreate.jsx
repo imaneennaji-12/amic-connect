@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 
 import "./TrainingCreate.css";
+import "./ActivityPages.css";
 import { useForm, useFieldArray } from "react-hook-form";
 import { useParams } from "react-router-dom";
 import {
