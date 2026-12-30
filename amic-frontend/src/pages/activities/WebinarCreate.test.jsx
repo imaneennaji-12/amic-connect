@@ -26,11 +26,17 @@ describe("WebinarCreate", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     window.alert = vi.fn();
+    URL.createObjectURL = vi.fn(() => "blob:test-cover");
     createWebinar.mockResolvedValue({ id: 42, speakers: [] });
   });
 
   it("envoie les données principales et crée le webinaire en brouillon", async () => {
     const { container } = render(<WebinarCreate />);
+
+    const cover = new File(["synthetic cover"], "cover.png", { type: "image/png" });
+    fireEvent.change(document.getElementById("webinar-image-input"), {
+      target: { files: [cover] },
+    });
 
     fireEvent.change(
       screen.getByPlaceholderText(
