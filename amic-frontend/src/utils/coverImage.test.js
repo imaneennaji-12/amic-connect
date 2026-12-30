@@ -1,4 +1,5 @@
 import { createActivityFormData, validateCoverImage } from "./coverImage";
+import { expect, test } from "vitest";
 
 test("requires a cover image on creation", () => {
   expect(validateCoverImage(undefined)).toBe("Ajoute une image de couverture.");
