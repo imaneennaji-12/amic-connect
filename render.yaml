@@ -1,0 +1,45 @@
+services:
+  - type: web
+    name: amic-connect
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health/database
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: amic-connect-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: BREVO_API_KEY
+        sync: false
+      - key: BREVO_SENDER_EMAIL
+        sync: false
+      - key: INITIAL_ADMIN_EMAIL
+        sync: false
+      - key: INITIAL_ADMIN_FIRST_NAME
+        sync: false
+      - key: INITIAL_ADMIN_LAST_NAME
+        sync: false
+      - key: INITIAL_ADMIN_PASSWORD
+        sync: false
+      - key: PUBLIC_APP_URL
+        fromService:
+          type: web
+          name: amic-connect
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: CORS_ORIGINS
+        value: ""
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: UPLOADS_DIR
+        value: /app/uploads
+
+databases:
+  - name: amic-connect-db
+    databaseName: amic_connect
+    plan: free
+    region: frankfurt

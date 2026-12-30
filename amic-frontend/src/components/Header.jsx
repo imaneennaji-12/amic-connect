@@ -84,7 +84,9 @@ export default function Header() {
   useEffect(() => {
     const apiUrl = new URL(
       import.meta.env.VITE_API_URL ||
-        `${window.location.protocol}//${window.location.hostname}:8000`,
+        (import.meta.env.PROD
+          ? window.location.origin
+          : `${window.location.protocol}//${window.location.hostname}:8000`),
     );
     const wsProtocol = apiUrl.protocol === "https:" ? "wss:" : "ws:";
     const wsUrl = `${wsProtocol}//${apiUrl.host}/ws/notifications`;

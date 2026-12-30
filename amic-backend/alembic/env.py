@@ -3,6 +3,7 @@ from logging.config import fileConfig
 
 from alembic import context
 from sqlalchemy import engine_from_config, pool
+from app.core.database_url import sqlalchemy_database_url
 
 from app.database.database import Base
 from app.models import *
@@ -36,7 +37,7 @@ if not DATABASE_URL:
 # On remplace l'URL présente dans alembic.ini
 config.set_main_option(
     "sqlalchemy.url",
-    DATABASE_URL.replace("%", "%%"),
+    sqlalchemy_database_url(DATABASE_URL).replace("%", "%%"),
 )
 
 

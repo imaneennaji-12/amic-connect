@@ -2,6 +2,7 @@ import os
 
 from sqlalchemy import create_engine, text
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
+from app.core.database_url import sqlalchemy_database_url
 
 
 DATABASE_URL = os.getenv("DATABASE_URL")
@@ -11,7 +12,7 @@ if not DATABASE_URL:
 
 
 engine = create_engine(
-    DATABASE_URL,
+    sqlalchemy_database_url(DATABASE_URL),
     pool_pre_ping=True,
 )
 
