@@ -1,5 +1,6 @@
 import { Calendar, BookOpen, Video, X } from "lucide-react";
 import "./ActivityTypeModal.css";
+import "../pages/activities/ActivityPages.css";
 
 const TYPES = [
   {

@@ -7,7 +7,6 @@ import {
   Languages,
   Users,
   Download,
-  Sparkles,
   CheckCircle2,
 } from "lucide-react";
 import {
@@ -237,15 +236,6 @@ export default function EventDetail() {
       <div className="event-detail-content">
         {activeTab === "informations" && (
           <>
-            <div className="event-detail-ai-buttons">
-              <button className="btn-ai">
-                <Sparkles size={13} /> Améliorer la description
-              </button>
-              <button className="btn-ai">
-                <Sparkles size={13} /> Générer un email
-              </button>
-            </div>
-
             <div className="event-detail-info-grid">
               <div>
                 <span className="event-detail-info-label">Description</span>

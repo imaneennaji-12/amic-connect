@@ -8,6 +8,7 @@ import { listWebinars, deleteWebinar } from "../../api/webinarsApi";
 
 import ActivityTypeModal from "../../components/ActivityTypeModal";
 import "./Activities.css";
+import "./ActivityPages.css";
 
 const TABS = [
   { key: "all", label: "Toutes", path: "/activities" },
