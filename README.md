@@ -1,34 +1,52 @@
 # AMIC Connect
 
-AMIC Connect est une plateforme de gestion des événements, formations et webinaires de l’AMIC. Elle associe une interface React/Vite, une API FastAPI et une base PostgreSQL.
+Plateforme AMIC : frontend React/Vite, API FastAPI et base PostgreSQL, lancés avec Docker Compose.
 
-## Architecture
+## Démarrage avec Docker
 
-- En développement : frontend Vite, API FastAPI et PostgreSQL via Docker Compose.
-- En production Render : un service web Docker sert l’API, le WebSocket et le build React à la même adresse. Les routes React sont renvoyées vers `index.html` après rechargement.
-- La base PostgreSQL est un service distinct. Alembic applique les migrations au démarrage du conteneur avant l’ouverture du port HTTP.
-- Les images sont actuellement enregistrées dans `amic-backend/uploads`. Sur Render, le système de fichiers du conteneur est éphémère : les images ne survivent pas à un redémarrage ou redéploiement sans stockage dédié.
-
-## Développement local
-
-Le dépôt conserve son Docker Compose de développement. Il utilise des variables PostgreSQL à la racine et `amic-backend/.env` pour le backend; `.env.example` documente les variables d’application sans fournir de secrets. Configurez les fichiers locaux avec une base jetable distincte et ne lancez pas de migration sur `amic_db`.
+Depuis la racine du dépôt :
 
 ```bash
 docker compose up -d --build
 ```
 
-- Interface : <http://localhost:5173>
+- Frontend : <http://localhost:5173>
 - API : <http://localhost:8000>
 - Documentation API : <http://localhost:8000/docs>
 
-Pour arrêter les services sans supprimer les données de développement : `docker compose down` (sans `-v`).
-
-## Tests et qualité
-
-Le script `./check.sh` vérifie sa base PostgreSQL E2E isolée (`amic_e2e`) avant les migrations, puis exécute les tests backend, les tests frontend, le build, le lint et les tests Playwright. Il affiche chaque échec et son résumé.
+Commandes utiles :
 
 ```bash
-./check.sh
+docker compose ps
+docker compose logs -f backend
+docker compose logs -f frontend
+docker compose down
 ```
 
-Le déploiement local du Dockerfile de production et le guide Render se trouvent dans [docs/DEPLOIEMENT.md](docs/DEPLOIEMENT.md).
+`docker compose down` conserve le volume PostgreSQL. Ne pas ajouter `-v` si tu veux garder les données.
+
+## Développement frontend
+
+```bash
+cd amic-frontend
+npm ci
+npm run dev
+```
+
+Le frontend est disponible sur <http://localhost:5173>. Depuis `amic-frontend`, les commandes disponibles sont :
+
+```bash
+npm test
+npm run build
+npm run lint
+```
+
+## Tests backend
+
+Les tests dans `amic-backend/tests` utilisent une base SQLite temporaire via leur fixture; ils ne se connectent pas à `amic_db`.
+
+```bash
+docker compose exec -w /app backend python -m pytest -q tests
+```
+
+Ne lance pas de migration sur la base configurée par défaut pour tester. Toute migration de vérification doit cibler explicitement `amic_test`.

@@ -1,6 +1,4 @@
 import logging
-import os
-from pathlib import Path
 
 from fastapi import FastAPI, Depends, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
@@ -33,11 +31,6 @@ app = FastAPI(
     version="1.0.0",
 )
 
-APP_DIR = Path(__file__).resolve().parent.parent
-STATIC_DIR = APP_DIR / "static"
-UPLOADS_DIR = Path(os.getenv("UPLOADS_DIR", str(APP_DIR / "uploads"))).resolve()
-UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
-
 logger = logging.getLogger(__name__)
 
 app.state.limiter = limiter
@@ -51,9 +44,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-app.mount("/uploads", StaticFiles(directory=UPLOADS_DIR), name="uploads")
-if (STATIC_DIR / "assets").is_dir():
-    app.mount("/assets", StaticFiles(directory=STATIC_DIR / "assets"), name="assets")
+app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
 
 app.include_router(registrations.router)
 app.include_router(event_sheet.router)
@@ -67,10 +58,6 @@ app.include_router(webinar_sheet.router)
 
 @app.get("/")
 def root():
-    if (STATIC_DIR / "index.html").is_file():
-        from fastapi.responses import FileResponse
-
-        return FileResponse(STATIC_DIR / "index.html")
     return {"message": "Bienvenue sur l'API AMIC"}
 
 
@@ -120,11 +107,7 @@ async def websocket_notifications(
     db: Session = Depends(get_db),
 ):
     origin = websocket.headers.get("origin")
-    if not settings.is_allowed_origin(
-        origin,
-        websocket.headers.get("host"),
-        websocket.headers.get("x-forwarded-proto"),
-    ):
+    if origin not in settings.CORS_ORIGINS:
         await websocket.close(code=1008)
         return
 
@@ -176,17 +159,3 @@ async def websocket_notifications(
 
     except Exception:
         notification_manager.disconnect(websocket)
-
-
-@app.get("/{frontend_path:path}", include_in_schema=False)
-def frontend_routes(frontend_path: str):
-    if not (STATIC_DIR / "index.html").is_file():
-        raise HTTPException(status_code=404, detail="Not Found")
-    if frontend_path == "api" or frontend_path.startswith("api/"):
-        raise HTTPException(status_code=404, detail="Not Found")
-    if frontend_path == "ws" or frontend_path.startswith("ws/"):
-        raise HTTPException(status_code=404, detail="Not Found")
-
-    from fastapi.responses import FileResponse
-
-    return FileResponse(STATIC_DIR / "index.html")
