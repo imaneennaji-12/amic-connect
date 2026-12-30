@@ -1,6 +1,6 @@
 from typing import Optional
 from pydantic import BaseModel
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status, Form
 from sqlalchemy.orm import Session, joinedload
 import os
 import uuid
@@ -14,10 +14,17 @@ from app.schemas.webinar import (
     WebinarCreate,
     WebinarOut,
     WebinarListOut,
+    PublicWebinarOut,
 )
 
 # À adapter selon l'emplacement réel de ta dépendance admin
 from app.api.deps import get_current_admin
+from app.services.upload_validation import (
+    parse_activity_payload,
+    read_validated_image,
+    remove_stored_image,
+    store_image,
+)
 
 
 router = APIRouter(
@@ -25,8 +32,8 @@ router = APIRouter(
     tags=["webinars"],
 )
 SPEAKER_UPLOAD_DIR = "uploads/speakers"
+UPLOAD_DIR = "uploads/webinars"
 os.makedirs(SPEAKER_UPLOAD_DIR, exist_ok=True)
-SPEAKER_ALLOWED_TYPES = {"image/jpeg", "image/png", "image/webp"}
 SPEAKER_MAX_SIZE_MB = 5
 
 # ============================================================
@@ -38,11 +45,24 @@ SPEAKER_MAX_SIZE_MB = 5
     response_model=WebinarOut,
     status_code=status.HTTP_201_CREATED,
 )
-def create_webinar(
-    payload: WebinarCreate,
+async def create_webinar(
+    payload: str = Form(...),
+    file: UploadFile | None = File(None),
     db: Session = Depends(get_db),
     current_admin=Depends(get_current_admin),
 ):
+    payload = parse_activity_payload(payload, WebinarCreate)
+    if file is None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="L'image de couverture est obligatoire pour créer un webinaire.",
+        )
+    contents, extension = await read_validated_image(
+        file,
+        max_size_bytes=SPEAKER_MAX_SIZE_MB * 1024 * 1024,
+    )
+    image_url, image_path = store_image(contents, extension, UPLOAD_DIR)
+
     webinar = Webinar(
         # Champs communs Activity
         type="webinar",
@@ -50,7 +70,7 @@ def create_webinar(
         subtitle=payload.subtitle,
         description=payload.description,
         category=payload.category,
-        image=payload.image,
+        image=image_url,
         start_datetime=payload.start_datetime,
         end_datetime=payload.end_datetime,
         location="En ligne",
@@ -101,11 +121,47 @@ def create_webinar(
             )
         )
 
-    db.add(webinar)
-    db.commit()
-    db.refresh(webinar)
+    try:
+        db.add(webinar)
+        db.commit()
+        db.refresh(webinar)
+    except Exception:
+        db.rollback()
+        remove_stored_image(image_path)
+        raise
 
     return webinar
+
+
+@router.post("/{webinar_id}/image")
+async def upload_webinar_image(
+    webinar_id: int,
+    file: UploadFile = File(...),
+    db: Session = Depends(get_db),
+    current_admin=Depends(get_current_admin),
+):
+    webinar = db.query(Webinar).filter(Webinar.id == webinar_id).first()
+    if not webinar:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Webinaire introuvable")
+
+    contents, extension = await read_validated_image(
+        file,
+        max_size_bytes=SPEAKER_MAX_SIZE_MB * 1024 * 1024,
+    )
+    image_url, image_path = store_image(contents, extension, UPLOAD_DIR)
+    old_path = webinar.image.lstrip("/") if webinar.image else None
+    webinar.image = image_url
+    try:
+        db.commit()
+        db.refresh(webinar)
+    except Exception:
+        db.rollback()
+        remove_stored_image(image_path)
+        raise
+    if old_path and os.path.isfile(old_path):
+        os.remove(old_path)
+
+    return {"message": "Image du webinaire enregistrée avec succès.", "image": webinar.image}
 
 
 # ============================================================
@@ -170,7 +226,7 @@ def list_webinars(
 
 @router.get(
     "/public/{token}",
-    response_model=WebinarOut,
+    response_model=PublicWebinarOut,
 )
 def get_public_webinar(
     token: str,
@@ -257,7 +313,8 @@ def update_webinar(
     webinar.subtitle = payload.subtitle
     webinar.description = payload.description
     webinar.category = payload.category
-    webinar.image = payload.image
+    if payload.image is not None:
+        webinar.image = payload.image
 
     webinar.start_datetime = payload.start_datetime
     webinar.end_datetime = payload.end_datetime
@@ -425,7 +482,7 @@ def update_webinar_status(
 
     return webinar
 @router.post("/speakers/{speaker_id}/photo")
-def upload_speaker_photo(
+async def upload_speaker_photo(
     speaker_id: int,
     file: UploadFile = File(...),
     db: Session = Depends(get_db),
@@ -435,20 +492,10 @@ def upload_speaker_photo(
     if not speaker:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Intervenant introuvable")
 
-    if file.content_type not in SPEAKER_ALLOWED_TYPES:
-        raise HTTPException(
-            status.HTTP_400_BAD_REQUEST,
-            "Format d'image non supporté (jpeg, png ou webp uniquement).",
-        )
-
-    contents = file.file.read()
-    if len(contents) > SPEAKER_MAX_SIZE_MB * 1024 * 1024:
-        raise HTTPException(
-            status.HTTP_400_BAD_REQUEST,
-            f"L'image dépasse la taille maximale de {SPEAKER_MAX_SIZE_MB} Mo.",
-        )
-
-    ext = file.filename.rsplit(".", 1)[-1].lower()
+    contents, ext = await read_validated_image(
+        file,
+        max_size_bytes=SPEAKER_MAX_SIZE_MB * 1024 * 1024,
+    )
     filename = f"{uuid.uuid4().hex}.{ext}"
     path = os.path.join(SPEAKER_UPLOAD_DIR, filename)
 

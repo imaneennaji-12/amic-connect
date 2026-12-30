@@ -1,0 +1,5 @@
+-r requirements.txt
+
+# Outils de développement et de tests
+pytest
+pytest-cov

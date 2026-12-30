@@ -1,4 +1,6 @@
-from fastapi import FastAPI
+import logging
+
+from fastapi import FastAPI, Depends, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
@@ -8,13 +10,20 @@ from app.core.limiter import limiter
 from app.api.events import router as events_router
 from fastapi.staticfiles import StaticFiles
 from app.api import registrations, event_sheet
-from fastapi import BackgroundTasks
 from app.services.brevo_service import send_email
 from app.api.dashboard import router as dashboard_router
 from app.api.trainings import router as trainings_router
 from app.api import webinars
 from app.api import webinar_sheet
 from app.api import  training_sheet
+from app.services.notification_service import notification_manager
+from fastapi import WebSocket, WebSocketDisconnect
+from app.core.security import decode_access_token
+from app.models.administrator import Administrator
+from app.database.database import get_db
+from app.api.deps import get_current_admin
+from app.core.config import settings
+from sqlalchemy.orm import Session
 
 
 app = FastAPI(
@@ -22,12 +31,14 @@ app = FastAPI(
     version="1.0.0",
 )
 
+logger = logging.getLogger(__name__)
+
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=list(settings.CORS_ORIGINS),
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -63,23 +74,88 @@ def database_health():
 
 # TEST BREVO
 @app.post("/api/test-brevo")
-def test_brevo(background_tasks: BackgroundTasks):
-    background_tasks.add_task(
-        send_email,
-        "imaneennaji67@gmail.com",
-        "Imane",
-        "Test email AMIC avec Brevo",
-        """
-        <html>
-            <body>
-                <h2>Test Brevo - AMIC</h2>
-                <p>Si tu reçois cet email, la configuration Brevo fonctionne correctement.</p>
-                <p>Plateforme AMIC</p>
-            </body>
-        </html>
-        """,
-    )
+def test_brevo(current_admin: Administrator = Depends(get_current_admin)):
+    try:
+        brevo_response = send_email(
+            current_admin.email,
+            f"{current_admin.first_name} {current_admin.last_name}".strip(),
+            "Test email AMIC avec Brevo",
+            """
+            <html>
+                <body>
+                    <h2>Test Brevo - AMIC</h2>
+                    <p>Brevo a accepté la demande d'envoi de test.</p>
+                    <p>Plateforme AMIC</p>
+                </body>
+            </html>
+            """,
+        )
+    except Exception as exc:
+        logger.exception("Échec du test d'envoi Brevo pour l'admin connecté")
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="Brevo a refusé ou n'a pas pu traiter l'email de test.",
+        ) from exc
 
     return {
-        "message": "Email de test envoyé à Brevo."
+        "message": "Brevo a accepté la demande d'envoi de test.",
+        "message_id": brevo_response.get("messageId") if isinstance(brevo_response, dict) else None,
     }
+@app.websocket("/ws/notifications")
+async def websocket_notifications(
+    websocket: WebSocket,
+    db: Session = Depends(get_db),
+):
+    origin = websocket.headers.get("origin")
+    if origin not in settings.CORS_ORIGINS:
+        await websocket.close(code=1008)
+        return
+
+    # Récupérer le cookie d'authentification
+    token = websocket.cookies.get("amic_token")
+
+    if not token:
+        await websocket.close(code=1008)
+        return
+
+    # Vérifier le JWT
+    payload = decode_access_token(token)
+
+    if not payload:
+        await websocket.close(code=1008)
+        return
+
+    admin_id = payload.get("sub")
+
+    try:
+        admin_id = int(admin_id)
+    except (TypeError, ValueError):
+        await websocket.close(code=1008)
+        return
+
+    # Vérifier que l'administrateur existe et est actif
+    admin = (
+        db.query(Administrator)
+        .filter(
+            Administrator.id == admin_id,
+            Administrator.is_active == True,
+        )
+        .first()
+    )
+
+    if not admin:
+        await websocket.close(code=1008)
+        return
+
+    # Autoriser la connexion
+    await notification_manager.connect(websocket)
+
+    try:
+        while True:
+            await websocket.receive_text()
+
+    except WebSocketDisconnect:
+        notification_manager.disconnect(websocket)
+
+    except Exception:
+        notification_manager.disconnect(websocket)

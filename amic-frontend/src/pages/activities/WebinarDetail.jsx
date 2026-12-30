@@ -28,6 +28,7 @@ import {
 } from "../../api/registrationsApi";
 
 import "./WebinarDetail.css";
+import "./ActivityPages.css";
 
 const STATUS_LABELS = {
   draft: "Brouillon",
@@ -41,7 +42,6 @@ const TABS = [
   { key: "intervenants", label: "Intervenants" },
   { key: "inscription", label: "Inscription" },
   { key: "participants", label: "Participants" },
-  { key: "statistiques", label: "Statistiques" },
   { key: "fiche", label: "Fiche" },
 ];
 
@@ -852,20 +852,6 @@ export default function WebinarDetail() {
         )}
 
         {/* ===================================================
-            STATISTIQUES
-        ================================================== */}
-
-        {activeTab === "statistiques" && (
-          <div className="webinar-detail-placeholder">
-            <FileText size={28} />
-
-            <strong>Statistiques du webinaire</strong>
-
-            <p>Les statistiques détaillées seront disponibles prochainement.</p>
-          </div>
-        )}
-
-        {/* ===================================================
             FICHE
         ================================================== */}
 
@@ -877,8 +863,7 @@ export default function WebinarDetail() {
 
             <p>
               Téléchargez la fiche PDF du webinaire avec les informations, les
-              intervenants, l'agenda, le lien de participation et le QR code
-              d'inscription.
+              intervenants, l'agenda et le lien de participation.
             </p>
 
             <button

@@ -7,9 +7,7 @@ import {
   Languages,
   Users,
   Download,
-  Sparkles,
   CheckCircle2,
-  RotateCcw,
 } from "lucide-react";
 import {
   getEvent,
@@ -22,6 +20,7 @@ import {
   updateRegistration,
 } from "../../api/registrationsApi";
 import "./EventDetail.css";
+import "./ActivityPages.css";
 
 const STATUS_LABELS = {
   draft: "Brouillon",
@@ -35,9 +34,7 @@ const TABS = [
   { key: "intervenants", label: "Intervenants" },
   { key: "inscription", label: "Inscription" },
   { key: "participants", label: "Participants" },
-  { key: "statistiques", label: "Statistiques" },
   { key: "fiche", label: "Fiche" },
-  { key: "rapport", label: "Rapport" },
 ];
 
 export default function EventDetail() {
@@ -237,15 +234,6 @@ export default function EventDetail() {
       <div className="event-detail-content">
         {activeTab === "informations" && (
           <>
-            <div className="event-detail-ai-buttons">
-              <button className="btn-ai">
-                <Sparkles size={13} /> Améliorer la description
-              </button>
-              <button className="btn-ai">
-                <Sparkles size={13} /> Générer un email
-              </button>
-            </div>
-
             <div className="event-detail-info-grid">
               <div>
                 <span className="event-detail-info-label">Description</span>
@@ -454,17 +442,11 @@ export default function EventDetail() {
           </>
         )}
 
-        {activeTab === "statistiques" && (
-          <p className="event-detail-empty">
-            Statistiques détaillées — bientôt disponible.
-          </p>
-        )}
-
         {activeTab === "fiche" && (
           <div className="event-detail-fiche">
             <p>
               Télécharge la fiche PDF de cet événement : image de couverture,
-              informations clés, intervenants, QR code d'inscription et zone de
+              informations clés, lien d'inscription cliquable et zone de
               signature.
             </p>
             <button className="btn-submit" onClick={handleDownloadFiche}>
@@ -473,11 +455,6 @@ export default function EventDetail() {
           </div>
         )}
 
-        {activeTab === "rapport" && (
-          <p className="event-detail-empty">
-            Rapport post-événement — bientôt disponible.
-          </p>
-        )}
       </div>
     </div>
   );

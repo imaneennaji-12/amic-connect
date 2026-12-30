@@ -1,7 +1,11 @@
 import axiosClient from "./axiosClient";
+import { createActivityFormData } from "../utils/coverImage";
 
-export async function createEvent(eventData) {
-  const response = await axiosClient.post("/api/events/", eventData);
+export async function createEvent(eventData, imageFile) {
+  const response = await axiosClient.post(
+    "/api/events/",
+    createActivityFormData(eventData, imageFile),
+  );
   return response.data;
 }
 
@@ -35,7 +39,6 @@ export async function uploadEventImage(eventId, file) {
   const response = await axiosClient.post(
     `/api/events/${eventId}/image`,
     formData,
-    { headers: { "Content-Type": "multipart/form-data" } },
   );
   return response.data;
 }

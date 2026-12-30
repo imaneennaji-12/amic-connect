@@ -1,5 +1,6 @@
-from fastapi import APIRouter, Depends, HTTPException, status, BackgroundTasks
+from fastapi import APIRouter, Depends, HTTPException, status, BackgroundTasks, Request
 from sqlalchemy.orm import Session
+from sqlalchemy.exc import IntegrityError
 from pydantic import BaseModel, EmailStr, Field
 from typing import Optional, List, Literal
 from datetime import datetime, timezone
@@ -21,7 +22,8 @@ from app.models.registration import Registration
 from app.models.activity import ActivityStatus
 from app.models.administrator import Administrator
 from app.api.deps import get_current_admin
-
+from app.core.limiter import limiter
+from app.services.notification_service import notification_manager
 from app.api.event_sheet import build_event_sheet_pdf
 from app.api.training_sheet import build_training_sheet_pdf
 from app.api.webinar_sheet import build_webinar_sheet_pdf
@@ -31,6 +33,7 @@ from app.services.brevo_service import (
     send_payment_notice_email,
     send_webinar_confirmation_email,
 )
+from app.services.registration_lock import lock_activity_for_registration
 
 
 router = APIRouter(tags=["registrations"])
@@ -180,7 +183,7 @@ def update_registration(
             pdf_filename,
         )
 
-        if event.is_paid:
+        if event.is_paid and reg.payment_status != "paid":
             payment_pdf_buffer, payment_pdf_filename = build_payment_notice_pdf(event, reg)
             payment_pdf_content = payment_pdf_buffer.getvalue()
             amount = f"{event.price:.2f}"
@@ -210,7 +213,9 @@ def update_registration(
 
 
 @router.post("/api/public/events/token/{token}/register", status_code=status.HTTP_201_CREATED)
-def public_register(
+@limiter.limit("10/minute")
+async def public_register(
+    request: Request,
     token: str,
     payload: PublicRegistrationCreate,
     db: Session = Depends(get_db),
@@ -223,6 +228,7 @@ def public_register(
     if not event:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Événement introuvable ou non publié")
 
+    lock_activity_for_registration(db, event.id)
     if event.capacity_max and len(event.registrations) >= event.capacity_max:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Capacité maximale atteinte pour cet événement.")
 
@@ -260,9 +266,36 @@ def public_register(
         payment_status="pending",
         custom_answers=payload.custom_answers or None,
     )
+    participant_id = participant.id
     db.add(registration)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError as exc:
+        db.rollback()
+        if db.query(Registration).filter(
+            Registration.participant_id == participant_id,
+            Registration.activity_id == event.id,
+        ).first():
+            raise HTTPException(
+                status.HTTP_400_BAD_REQUEST,
+                "Vous êtes déjà inscrit à cet événement.",
+            ) from exc
+        raise
     db.refresh(registration)
+
+# Envoyer une notification aux administrateurs connectés
+
+    await notification_manager.broadcast({
+        "type": "new_registration",
+        "title": "Nouvelle inscription",
+        "message": (
+            f"{payload.first_name} {payload.last_name} "
+            f"s'est inscrit(e) à l'événement : {event.title}"
+        ),
+        "activity_type": "event",
+        "activity_id": event.id,
+        "registration_id": registration.id,
+    })
 
     return {
         "message": "Inscription enregistrée avec succès.",
@@ -483,19 +516,20 @@ def update_training_registration(
             pdf_filename,
         )
 
-        payment_pdf_buffer, payment_pdf_filename = build_payment_notice_pdf(training, reg)
-        payment_pdf_content = payment_pdf_buffer.getvalue()
-        amount = f"{training.price:.2f}"
+        if training.is_paid and reg.payment_status != "paid":
+            payment_pdf_buffer, payment_pdf_filename = build_payment_notice_pdf(training, reg)
+            payment_pdf_content = payment_pdf_buffer.getvalue()
+            amount = f"{training.price:.2f}"
 
-        background_tasks.add_task(
-            send_payment_notice_email,
-            reg.participant.email,
-            recipient_name,
-            training.title,
-            amount,
-            payment_pdf_content,
-            payment_pdf_filename,
-        )
+            background_tasks.add_task(
+                send_payment_notice_email,
+                reg.participant.email,
+                recipient_name,
+                training.title,
+                amount,
+                payment_pdf_content,
+                payment_pdf_filename,
+            )
 
     return RegistrationOut(
         id=reg.id,
@@ -512,7 +546,9 @@ def update_training_registration(
 
 
 @router.post("/api/public/trainings/token/{token}/register", status_code=status.HTTP_201_CREATED)
-def public_register_training(
+@limiter.limit("10/minute")
+async def public_register_training(
+    request: Request,
     token: str,
     payload: PublicRegistrationCreate,
     db: Session = Depends(get_db),
@@ -525,6 +561,7 @@ def public_register_training(
     if not training:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Formation introuvable ou non publiée")
 
+    lock_activity_for_registration(db, training.id)
     if training.capacity_max and len(training.registrations) >= training.capacity_max:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "Capacité maximale atteinte pour cette formation.")
 
@@ -562,9 +599,34 @@ def public_register_training(
         payment_status="pending",
         custom_answers=payload.custom_answers or None,
     )
+    participant_id = participant.id
     db.add(registration)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError as exc:
+        db.rollback()
+        if db.query(Registration).filter(
+            Registration.participant_id == participant_id,
+            Registration.activity_id == training.id,
+        ).first():
+            raise HTTPException(
+                status.HTTP_400_BAD_REQUEST,
+                "Vous êtes déjà inscrit à cette formation.",
+            ) from exc
+        raise
     db.refresh(registration)
+        # Envoyer une notification aux administrateurs connectés
+    await notification_manager.broadcast({
+        "type": "new_registration",
+        "title": "Nouvelle inscription",
+        "message": (
+            f"{payload.first_name} {payload.last_name} "
+            f"s'est inscrit(e) à la formation : {training.title}"
+        ),
+        "activity_type": "training",
+        "activity_id": training.id,
+        "registration_id": registration.id,
+    })
 
     return {
         "message": "Inscription enregistrée avec succès.",
@@ -806,7 +868,9 @@ def update_webinar_registration(
 
 
 @router.post("/api/public/webinars/token/{token}/register", status_code=status.HTTP_201_CREATED)
-def public_register_webinar(
+@limiter.limit("10/minute")
+async def public_register_webinar(
+    request: Request,
     token: str,
     payload: PublicRegistrationCreate,
     db: Session = Depends(get_db),
@@ -819,6 +883,7 @@ def public_register_webinar(
     if not webinar:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Webinaire introuvable ou non publié")
 
+    lock_activity_for_registration(db, webinar.id)
     if webinar.capacity_max and len(webinar.registrations) >= webinar.capacity_max:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Capacité maximale atteinte pour ce webinaire.")
 
@@ -856,9 +921,34 @@ def public_register_webinar(
         payment_status="pending",
         custom_answers=payload.custom_answers or None,
     )
+    participant_id = participant.id
     db.add(registration)
-    db.commit()
+    try:
+        db.commit()
+    except IntegrityError as exc:
+        db.rollback()
+        if db.query(Registration).filter(
+            Registration.participant_id == participant_id,
+            Registration.activity_id == webinar.id,
+        ).first():
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Vous êtes déjà inscrit à ce webinaire.",
+            ) from exc
+        raise
     db.refresh(registration)
+        # Envoyer une notification aux administrateurs connectés
+    await notification_manager.broadcast({
+        "type": "new_registration",
+        "title": "Nouvelle inscription",
+        "message": (
+            f"{payload.first_name} {payload.last_name} "
+            f"s'est inscrit(e) au webinaire : {webinar.title}"
+        ),
+        "activity_type": "webinar",
+        "activity_id": webinar.id,
+        "registration_id": registration.id,
+    })
 
     return {
         "message": "Inscription enregistrée avec succès.",

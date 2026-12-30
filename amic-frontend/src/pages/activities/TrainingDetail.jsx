@@ -7,8 +7,6 @@ import {
   Languages,
   Users,
   CreditCard,
-  Building2,
-  FileText,
   Pencil,
   Trash2,
 } from "lucide-react";
@@ -28,6 +26,7 @@ import {
 } from "../../api/trainingsApi";
 
 import "./TrainingDetail.css";
+import "./ActivityPages.css";
 
 const STATUS_LABELS = {
   draft: "Brouillon",
@@ -41,9 +40,7 @@ const TABS = [
   { key: "intervenants", label: "Intervenants" },
   { key: "inscription", label: "Inscription" },
   { key: "participants", label: "Participants" },
-  { key: "statistiques", label: "Statistiques" },
   { key: "fiche", label: "Fiche" },
-  { key: "rapport", label: "Rapport" },
 ];
 
 export default function TrainingDetail() {
@@ -732,20 +729,6 @@ export default function TrainingDetail() {
           </>
         )}
         {/* ===================================================
-            STATISTIQUES
-        ==================================================== */}
-
-        {activeTab === "statistiques" && (
-          <div className="training-detail-placeholder">
-            <FileText size={28} />
-
-            <strong>Statistiques de la formation</strong>
-
-            <p>Les statistiques détaillées seront disponibles prochainement.</p>
-          </div>
-        )}
-
-        {/* ===================================================
             FICHE
         ==================================================== */}
 
@@ -753,7 +736,7 @@ export default function TrainingDetail() {
           <div className="training-detail-fiche">
             <p>
               Télécharge la fiche PDF de cette formation : image de couverture,
-              informations clés, intervenants et QR code d'inscription.
+              informations clés et lien d'inscription cliquable.
             </p>
             <button
               className="btn-submit"
@@ -764,19 +747,6 @@ export default function TrainingDetail() {
           </div>
         )}
 
-        {/* ===================================================
-            RAPPORT
-        ==================================================== */}
-
-        {activeTab === "rapport" && (
-          <div className="training-detail-placeholder">
-            <FileText size={28} />
-
-            <strong>Rapport de la formation</strong>
-
-            <p>Le rapport post-formation sera disponible prochainement.</p>
-          </div>
-        )}
       </div>
     </div>
   );

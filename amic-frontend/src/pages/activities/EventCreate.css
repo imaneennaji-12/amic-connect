@@ -311,25 +311,6 @@
   margin-bottom: 0;
 }
 
-.btn-ai {
-  display: flex;
-  align-items: center;
-  gap: 0.3rem;
-  padding: 0.3rem 0.6rem;
-  border: 1px solid #fecdca;
-  background: #fef3f2;
-  color: var(--amic-red, #dd001f);
-  border-radius: 6px;
-  font-size: 0.72rem;
-  font-weight: 600;
-  cursor: pointer;
-  white-space: nowrap;
-}
-
-.btn-ai:hover {
-  background: #fee4e2;
-}
-
 .form-divider {
   font-size: 0.72rem;
   font-weight: 700;

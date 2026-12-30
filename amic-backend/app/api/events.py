@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, status, Query
+from fastapi import APIRouter, Depends, HTTPException, status, Query, Form
 from sqlalchemy.orm import Session, joinedload
 from sqlalchemy import or_
 from typing import Optional, List
@@ -9,31 +9,48 @@ from app.models.speaker import Speaker
 from app.models.program_item import ProgramItem
 from app.models.activity import ActivityStatus
 from app.models.administrator import Administrator
-from app.schemas.event import EventCreate, EventOut, EventListOut
+from app.schemas.event import EventCreate, EventOut, EventListOut, PublicEventOut
 from app.api.deps import get_current_admin
+from app.services.upload_validation import (
+    parse_activity_payload,
+    read_validated_image,
+    remove_stored_image,
+    store_image,
+)
 import os
-import uuid
 from fastapi import UploadFile, File
  
 UPLOAD_DIR = "uploads/events"
 os.makedirs(UPLOAD_DIR, exist_ok=True)
  
-ALLOWED_IMAGE_TYPES = {"image/jpeg", "image/png", "image/webp"}
 MAX_IMAGE_SIZE_MB = 5
 
 router = APIRouter(prefix="/api/events", tags=["events"])
 
 
 @router.post("/", response_model=EventOut, status_code=status.HTTP_201_CREATED)
-def create_event(
-    payload: EventCreate,
+async def create_event(
+    payload: str = Form(...),
+    file: UploadFile | None = File(None),
     db: Session = Depends(get_db),
     current_admin: Administrator = Depends(get_current_admin),
 ):
+    payload = parse_activity_payload(payload, EventCreate)
+    if file is None:
+        raise HTTPException(
+            status.HTTP_400_BAD_REQUEST,
+            "L'image de couverture est obligatoire pour créer un événement.",
+        )
+    contents, extension = await read_validated_image(
+        file,
+        max_size_bytes=MAX_IMAGE_SIZE_MB * 1024 * 1024,
+    )
+    image_url, image_path = store_image(contents, extension, UPLOAD_DIR)
+
     event = Event(
         title=payload.title,
         description=payload.description,
-        image=payload.image,
+        image=image_url,
         category=payload.category,
         start_datetime=payload.start_datetime,
         end_datetime=payload.end_datetime,
@@ -65,9 +82,14 @@ def create_event(
     for item_data in payload.program_items:
         event.program_items.append(ProgramItem(**item_data.model_dump()))
 
-    db.add(event)
-    db.commit()
-    db.refresh(event)
+    try:
+        db.add(event)
+        db.commit()
+        db.refresh(event)
+    except Exception:
+        db.rollback()
+        remove_stored_image(image_path)
+        raise
 
     return event
 
@@ -104,7 +126,7 @@ def list_events(
     ]
 
 @router.post("/{event_id}/image", response_model=EventOut)
-def upload_event_image(
+async def upload_event_image(
     event_id: int,
     file: UploadFile = File(...),
     db: Session = Depends(get_db),
@@ -114,35 +136,23 @@ def upload_event_image(
     if not event:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Événement introuvable")
  
-    if file.content_type not in ALLOWED_IMAGE_TYPES:
-        raise HTTPException(
-            status.HTTP_400_BAD_REQUEST,
-            "Format d'image non supporté (jpeg, png ou webp uniquement).",
-        )
+    contents, ext = await read_validated_image(
+        file,
+        max_size_bytes=MAX_IMAGE_SIZE_MB * 1024 * 1024,
+    )
+    image_url, path = store_image(contents, ext, UPLOAD_DIR)
  
-    contents = file.file.read()
-    if len(contents) > MAX_IMAGE_SIZE_MB * 1024 * 1024:
-        raise HTTPException(
-            status.HTTP_400_BAD_REQUEST,
-            f"L'image dépasse la taille maximale de {MAX_IMAGE_SIZE_MB} Mo.",
-        )
- 
-    ext = file.filename.rsplit(".", 1)[-1].lower()
-    filename = f"{uuid.uuid4().hex}.{ext}"
-    path = os.path.join(UPLOAD_DIR, filename)
- 
-    with open(path, "wb") as f:
-        f.write(contents)
- 
-    # Supprime l'ancienne image si elle existe, pour ne pas accumuler des fichiers orphelins
-    if event.image:
-        old_path = event.image.lstrip("/")
-        if os.path.exists(old_path):
-            os.remove(old_path)
- 
-    event.image = f"/uploads/events/{filename}"
-    db.commit()
-    db.refresh(event)
+    old_path = event.image.lstrip("/") if event.image else None
+    event.image = image_url
+    try:
+        db.commit()
+        db.refresh(event)
+    except Exception:
+        db.rollback()
+        remove_stored_image(path)
+        raise
+    if old_path and os.path.isfile(old_path):
+        os.remove(old_path)
  
     return event
  
@@ -161,11 +171,11 @@ def get_event(
  
 # ---------------------------------------------------------------------------
 # Endpoint PUBLIC (sans authentification) : utilisé par la page d'inscription
-# accessible via le lien ou le QR code partagés après création de l'événement.
+# accessible via le lien partagé après création de l'événement.
 # IMPORTANT : mets cette route dans un routeur SANS Depends(get_current_admin),
 # ou colle-la dans events.py mais sans la dépendance current_admin (comme ici).
 # ---------------------------------------------------------------------------
-@router.get("/public/token/{token}", response_model=EventOut)
+@router.get("/public/token/{token}", response_model=PublicEventOut)
 def get_public_event_by_token(token: str, db: Session = Depends(get_db)):
     event = (
         db.query(Event)

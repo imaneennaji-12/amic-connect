@@ -1,0 +1,65 @@
+services:
+  db:
+    image: postgres:16
+    container_name: amic-e2e-postgres
+    environment:
+      POSTGRES_DB: amic_e2e
+      POSTGRES_USER: amic_e2e
+      POSTGRES_PASSWORD: amic-e2e-local-only
+    ports:
+      - "15432:5432"
+    volumes:
+      - amic_e2e_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U amic_e2e -d amic_e2e"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    networks:
+      - amic-e2e
+
+  backend:
+    build:
+      context: ./amic-backend
+      dockerfile: Dockerfile
+    container_name: amic-e2e-backend
+    environment:
+      DATABASE_URL: postgresql+psycopg://amic_e2e:amic-e2e-local-only@db:5432/amic_e2e
+      SECRET_KEY: e2e-only-secret-key-change-me
+      ACCESS_TOKEN_EXPIRE_MINUTES: "60"
+      COOKIE_SECURE: "false"
+      CORS_ORIGINS: http://localhost:5173,http://localhost:15173,http://127.0.0.1:15173
+      BREVO_API_KEY: ""
+      BREVO_SENDER_EMAIL: e2e@example.test
+      BREVO_SENDER_NAME: AMIC E2E
+    ports:
+      - "18080:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - amic-e2e
+
+  frontend:
+    build:
+      context: ./amic-frontend
+      dockerfile: Dockerfile
+    container_name: amic-e2e-frontend
+    environment:
+      VITE_API_URL: http://localhost:18080
+    command: ["npm", "run", "dev", "--", "--host", "0.0.0.0", "--port", "5173"]
+    ports:
+      - "15173:5173"
+    depends_on:
+      - backend
+    networks:
+      - amic-e2e
+
+volumes:
+  amic_e2e_pgdata:
+    name: amic_e2e_postgres_data
+
+networks:
+  amic-e2e:
+    name: amic-e2e-network
+    driver: bridge

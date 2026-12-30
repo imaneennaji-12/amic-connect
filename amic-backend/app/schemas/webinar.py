@@ -219,6 +219,19 @@ class WebinarOut(BaseModel):
     registrations_count: int = 0
 
 
+class PublicWebinarOut(BaseModel):
+    """Champs publics; les identifiants de réunion restent privés."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    title: str
+    subtitle: Optional[str] = None
+    description: Optional[str] = None
+    start_datetime: datetime
+    platform: Optional[str] = None
+    registration_fields: Optional[List[RegistrationFieldConfig]] = None
+
+
 # ============================================================
 # Liste des webinaires
 # ============================================================

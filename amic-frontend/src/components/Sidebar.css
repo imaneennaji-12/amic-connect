@@ -748,3 +748,83 @@
   width: 38px;
   height: 38px;
 }
+/* =========================================================
+   RESPONSIVE MOBILE - SIDEBAR
+========================================================= */
+
+.sidebar-mobile-close {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .sidebar {
+    position: fixed !important;
+    top: 0;
+    left: 0;
+    bottom: 0;
+
+    width: 260px !important;
+    min-width: 260px !important;
+    height: 100vh;
+
+    z-index: 100;
+
+    transform: translateX(-100%);
+    visibility: hidden;
+
+    transition:
+      transform 0.28s ease,
+      visibility 0.28s ease;
+
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  .sidebar.sidebar-mobile-open {
+    transform: translateX(0);
+    visibility: visible;
+  }
+
+  /* Désactiver le mode réduit sur mobile */
+  .sidebar.sidebar-collapsed {
+    width: 260px !important;
+    min-width: 260px !important;
+  }
+
+  .sidebar.sidebar-collapsed .sidebar-brand-text,
+  .sidebar.sidebar-collapsed .sidebar-session,
+  .sidebar.sidebar-collapsed .sidebar-section-title,
+  .sidebar.sidebar-collapsed .sidebar-link span,
+  .sidebar.sidebar-collapsed .sidebar-submenu,
+  .sidebar.sidebar-collapsed .sidebar-user-info,
+  .sidebar.sidebar-collapsed .sidebar-user-chevron {
+    display: initial;
+  }
+
+  .sidebar.sidebar-collapsed .sidebar-link {
+    justify-content: flex-start;
+  }
+
+  .sidebar-mobile-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 34px;
+    height: 34px;
+
+    margin-left: auto;
+
+    border: none;
+    border-radius: 8px;
+
+    background: transparent;
+    color: #ffffff;
+
+    cursor: pointer;
+  }
+
+  .sidebar-collapse-btn {
+    display: none;
+  }
+}

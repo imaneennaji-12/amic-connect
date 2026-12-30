@@ -174,12 +174,6 @@
   box-shadow: 0 1px 3px rgba(16, 24, 40, 0.04);
 }
 
-.event-detail-ai-buttons {
-  display: flex;
-  gap: 0.5rem;
-  margin-bottom: 1.5rem;
-}
-
 .event-detail-info-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);

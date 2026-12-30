@@ -1595,3 +1595,9 @@
     grid-template-columns: 1fr;
   }
 }
+.activity-image-error {
+  display: block;
+  margin-top: 0.35rem;
+  color: #b42318;
+  font-size: 0.8rem;
+}

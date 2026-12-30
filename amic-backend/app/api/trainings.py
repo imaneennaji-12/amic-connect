@@ -1,10 +1,9 @@
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status, Form
 from sqlalchemy.orm import Session, joinedload
 from pydantic import BaseModel
 import os
-import uuid
 
 from fastapi import File, UploadFile
 from app.database.database import get_db
@@ -16,11 +15,18 @@ from app.schemas.training import (
     TrainingCreate,
     TrainingOut,
     TrainingListOut,
+    PublicTrainingOut,
 )
 from app.models.speaker import Speaker
 from app.models.program_item import ProgramItem
 
 from app.api.deps import get_current_admin
+from app.services.upload_validation import (
+    parse_activity_payload,
+    read_validated_image,
+    remove_stored_image,
+    store_image,
+)
 
 class StatusUpdate(BaseModel):
     status: ActivityStatus
@@ -31,12 +37,6 @@ router = APIRouter(
 UPLOAD_DIR = "uploads/trainings"
 MAX_IMAGE_SIZE_MB = 5
 
-ALLOWED_IMAGE_TYPES = {
-    "image/jpeg",
-    "image/png",
-    "image/webp",
-}
-
 # =========================================================
 # CRÉER UNE FORMATION
 # =========================================================
@@ -46,11 +46,24 @@ ALLOWED_IMAGE_TYPES = {
     response_model=TrainingOut,
     status_code=status.HTTP_201_CREATED,
 )
-def create_training(
-    payload: TrainingCreate,
+async def create_training(
+    payload: str = Form(...),
+    file: UploadFile | None = File(None),
     db: Session = Depends(get_db),
     current_admin: Administrator = Depends(get_current_admin),
 ):
+    payload = parse_activity_payload(payload, TrainingCreate)
+    if file is None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="L'image de couverture est obligatoire pour créer une formation.",
+        )
+    contents, extension = await read_validated_image(
+        file,
+        max_size_bytes=MAX_IMAGE_SIZE_MB * 1024 * 1024,
+    )
+    image_url, image_path = store_image(contents, extension, UPLOAD_DIR)
+
     training = Training(
         type="training",
 
@@ -58,7 +71,7 @@ def create_training(
         title=payload.title,
         description=payload.description,
         category=payload.category,
-        image=None,
+        image=image_url,
         start_datetime=payload.start_datetime,
         end_datetime=payload.end_datetime,
         location=payload.location,
@@ -120,9 +133,14 @@ def create_training(
             )
         )
 
-    db.add(training)
-    db.commit()
-    db.refresh(training)
+    try:
+        db.add(training)
+        db.commit()
+        db.refresh(training)
+    except Exception:
+        db.rollback()
+        remove_stored_image(image_path)
+        raise
 
     return training
 
@@ -151,54 +169,25 @@ async def upload_training_image(
             detail="Formation introuvable",
         )
 
-    if file.content_type not in ALLOWED_IMAGE_TYPES:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Format d'image non autorisé. Utilisez JPG, PNG ou WEBP.",
-        )
-
-    contents = await file.read()
-
     max_size = MAX_IMAGE_SIZE_MB * 1024 * 1024
+    contents, extension = await read_validated_image(file, max_size_bytes=max_size)
 
-    if len(contents) > max_size:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"L'image ne doit pas dépasser {MAX_IMAGE_SIZE_MB} Mo.",
-        )
+    image_url, filepath = store_image(contents, extension, UPLOAD_DIR)
 
-    os.makedirs(UPLOAD_DIR, exist_ok=True)
-
-    extension = {
-        "image/jpeg": ".jpg",
-        "image/png": ".png",
-        "image/webp": ".webp",
-    }[file.content_type]
-
-    filename = f"{uuid.uuid4().hex}{extension}"
-
-    filepath = os.path.join(
-        UPLOAD_DIR,
-        filename,
-    )
-
-    with open(filepath, "wb") as buffer:
-        buffer.write(contents)
-
-    # Supprimer l'ancienne image si elle existe
-    if training.image:
-        old_path = str(training.image).lstrip("/")
-
-        if os.path.exists(old_path):
-            try:
-                os.remove(old_path)
-            except OSError:
-                pass
-
-    training.image = f"/uploads/trainings/{filename}"
-
-    db.commit()
-    db.refresh(training)
+    old_path = str(training.image).lstrip("/") if training.image else None
+    training.image = image_url
+    try:
+        db.commit()
+        db.refresh(training)
+    except Exception:
+        db.rollback()
+        remove_stored_image(filepath)
+        raise
+    if old_path and os.path.isfile(old_path):
+        try:
+            os.remove(old_path)
+        except OSError:
+            pass
 
     return {
         "message": "Image de la formation enregistrée avec succès.",
@@ -256,7 +245,7 @@ def list_trainings(
 # =========================================================
 # DÉTAIL D'UNE FORMATION
 # =========================================================
-@router.get("/public/{token}", response_model=TrainingOut)
+@router.get("/public/{token}", response_model=PublicTrainingOut)
 def get_public_training(
     token: str,
     db: Session = Depends(get_db),

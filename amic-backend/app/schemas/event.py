@@ -150,6 +150,19 @@ class EventOut(BaseModel):
     program_items: List[ProgramItemOut] = []
 
 
+class PublicEventOut(BaseModel):
+    """Champs nécessaires à l'inscription publique d'un événement."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    title: str
+    description: Optional[str] = None
+    image: Optional[str] = None
+    start_datetime: datetime
+    location: Optional[str] = None
+    registration_fields: Optional[List[RegistrationFieldConfig]] = None
+
+
 class EventListOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

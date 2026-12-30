@@ -24,7 +24,10 @@ import {
   uploadEventImage,
   downloadEventFiche,
 } from "../../api/eventsApi";
+import { validateCoverImage } from "../../utils/coverImage";
+import { getActivityApiErrorMessage } from "../../utils/activityApiError";
 import "./EventCreate.css";
+import "./ActivityPages.css";
 
 const STEPS = [
   { key: "general", label: "Informations générales" },
@@ -134,7 +137,13 @@ const eventSchema = z
 
     target_audience: z.string().optional(),
     language: z.string().default("fr"),
-    capacity_max: z.coerce.number().int().positive().optional(),
+    capacity_max: z.preprocess(
+      (value) =>
+        value === "" || value === null || value === undefined
+          ? undefined
+          : Number(value),
+      z.number().int().positive().optional(),
+    ),
 
     location: z.string().min(1, "Le lieu est obligatoire"),
     city: z.string().optional(),
@@ -189,6 +198,7 @@ export default function EventCreate() {
     DEFAULT_REGISTRATION_FIELDS,
   );
   const [createdEvent, setCreatedEvent] = useState(null);
+  const [imageError, setImageError] = useState("");
   const [linkCopied, setLinkCopied] = useState(false);
   const [addingField, setAddingField] = useState(false);
   const [newFieldLabel, setNewFieldLabel] = useState("");
@@ -336,6 +346,16 @@ export default function EventCreate() {
     if (currentStep > 0) setCurrentStep((s) => s - 1);
   };
 
+  const onInvalid = (formErrors) => {
+    if (formErrors.program_items) {
+      setCurrentStep(1);
+    } else if (formErrors.speakers) {
+      setCurrentStep(2);
+    } else {
+      setCurrentStep(0);
+    }
+  };
+
   const onSubmit = async (data) => {
     try {
       const start_datetime = data.start_time
@@ -347,6 +367,13 @@ export default function EventCreate() {
         : undefined;
 
       const imageFile = data.image?.[0];
+      const imageValidationError = validateCoverImage(imageFile, !isEditMode);
+      if (imageValidationError) {
+        setImageError(imageValidationError);
+        setCurrentStep(0);
+        return;
+      }
+      setImageError("");
 
       const { image, ...rest } = data;
 
@@ -382,9 +409,9 @@ export default function EventCreate() {
 
       const event = isEditMode
         ? await updateEvent(id, payload)
-        : await createEvent(payload);
+        : await createEvent(payload, imageFile);
 
-      if (imageFile) {
+      if (isEditMode && imageFile) {
         await uploadEventImage(event.id, imageFile);
       }
 
@@ -394,6 +421,13 @@ export default function EventCreate() {
         setCreatedEvent(event);
       }
     } catch (err) {
+      setImageError(
+        getActivityApiErrorMessage(
+          err,
+          "L’enregistrement a échoué. Vérifie les informations saisies et réessaie.",
+        ),
+      );
+      setCurrentStep(0);
       console.error(
         "Erreur lors de l'enregistrement de l'événement :",
         err.response?.data || err,
@@ -568,6 +602,11 @@ export default function EventCreate() {
                   className="speaker-photo-file"
                   {...register("image")}
                 />
+                {imageError && (
+                  <span className="form-error" role="alert">
+                    {imageError}
+                  </span>
+                )}
               </div>
               <div className="form-group">
                 <label>Titre *</label>
@@ -664,6 +703,11 @@ export default function EventCreate() {
                     {...register("capacity_max")}
                     placeholder="Ex. 200"
                   />
+                  {errors.capacity_max && (
+                    <span className="form-error" role="alert">
+                      La capacité doit être un entier supérieur à zéro.
+                    </span>
+                  )}
                 </div>
               </div>
 
@@ -774,6 +818,11 @@ export default function EventCreate() {
                       {...register("payment_beneficiary")}
                       placeholder="Nom du bénéficiaire"
                     />
+                    {errors.payment_beneficiary && (
+                      <span className="form-error" role="alert">
+                        {errors.payment_beneficiary.message}
+                      </span>
+                    )}
                   </div>
 
                   {/* BANQUE + SWIFT */}
@@ -784,6 +833,11 @@ export default function EventCreate() {
                         {...register("payment_bank")}
                         placeholder="Ex. CFG"
                       />
+                      {errors.payment_bank && (
+                        <span className="form-error" role="alert">
+                          {errors.payment_bank.message}
+                        </span>
+                      )}
                     </div>
 
                     <div className="form-group">
@@ -802,6 +856,11 @@ export default function EventCreate() {
                       {...register("payment_rib")}
                       placeholder="Ex. 050 780 0100104770712001 39"
                     />
+                    {errors.payment_rib && (
+                      <span className="form-error" role="alert">
+                        {errors.payment_rib.message}
+                      </span>
+                    )}
                   </div>
 
                   {/* DATE LIMITE */}
@@ -878,6 +937,11 @@ export default function EventCreate() {
                       placeholder="Titre de la session"
                       className="program-input-title"
                     />
+                    {errors.program_items?.[index]?.title && (
+                      <span className="form-error" role="alert">
+                        {errors.program_items[index].title.message}
+                      </span>
+                    )}
                     <button
                       type="button"
                       onClick={() => programArray.remove(index)}
@@ -1173,7 +1237,7 @@ export default function EventCreate() {
               type="button"
               disabled={isSubmitting}
               className="btn-submit btn-submit-final"
-              onClick={handleSubmit(onSubmit)}
+              onClick={handleSubmit(onSubmit, onInvalid)}
             >
               <Check size={16} style={{ marginRight: 6 }} />
               {isSubmitting

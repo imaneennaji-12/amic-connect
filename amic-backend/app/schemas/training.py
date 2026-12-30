@@ -198,6 +198,19 @@ class TrainingOut(BaseModel):
     registrations_count: int = 0
 
 
+class PublicTrainingOut(BaseModel):
+    """Champs nécessaires à l'inscription publique à une formation."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    title: str
+    description: Optional[str] = None
+    image: Optional[str] = None
+    start_datetime: datetime
+    location: Optional[str] = None
+    registration_fields: Optional[List[RegistrationFieldConfig]] = None
+
+
 class TrainingListOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

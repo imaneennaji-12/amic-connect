@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 
 import "./TrainingCreate.css";
+import "./ActivityPages.css";
 import { useForm, useFieldArray } from "react-hook-form";
 import { useParams } from "react-router-dom";
 import {
@@ -18,6 +19,8 @@ import {
   getTraining,
   uploadTrainingImage,
 } from "../../api/trainingsApi";
+import { validateCoverImage } from "../../utils/coverImage";
+import { getActivityApiErrorMessage } from "../../utils/activityApiError";
 const STEPS = [
   { key: "general", label: "Informations générales" },
   { key: "program", label: "Programme" },
@@ -33,6 +36,7 @@ export default function TrainingCreate() {
   const [loadingTraining, setLoadingTraining] = useState(isEditMode);
 
   const [currentStep, setCurrentStep] = useState(0);
+  const [imageError, setImageError] = useState("");
   const { register, watch, getValues, control, handleSubmit, reset } = useForm({
     defaultValues: {
       image: undefined,
@@ -214,6 +218,13 @@ export default function TrainingCreate() {
       const price = Number(data.price);
 
       const imageFile = data.image?.[0];
+      const imageValidationError = validateCoverImage(imageFile, !isEditMode);
+      if (imageValidationError) {
+        setImageError(imageValidationError);
+        setCurrentStep(0);
+        return;
+      }
+      setImageError("");
 
       const payload = {
         title: data.title,
@@ -267,11 +278,7 @@ export default function TrainingCreate() {
 
         navigate(`/activities/trainings/${updatedTraining.id}`);
       } else {
-        const createdTraining = await createTraining(payload);
-
-        if (imageFile) {
-          await uploadTrainingImage(createdTraining.id, imageFile);
-        }
+        const createdTraining = await createTraining(payload, imageFile);
 
         alert("La formation a été créée avec succès.");
 
@@ -280,16 +287,14 @@ export default function TrainingCreate() {
     } catch (error) {
       console.error("Erreur enregistrement formation :", error);
 
-      const detail = error?.response?.data?.detail;
+      const message = getActivityApiErrorMessage(
+        error,
+        "L’enregistrement a échoué. Vérifie les informations saisies et réessaie.",
+      );
+      setImageError(message);
+      setCurrentStep(0);
 
-      if (Array.isArray(detail)) {
-        alert(detail.map((item) => item.msg).join("\n"));
-      } else {
-        alert(
-          detail ||
-            "Une erreur est survenue lors de l'enregistrement de la formation.",
-        );
-      }
+      alert(message);
     }
   };
 
@@ -398,6 +403,11 @@ export default function TrainingCreate() {
                 className="training-image-file"
                 {...register("image")}
               />
+              {imageError && (
+                <span className="activity-image-error" role="alert">
+                  {imageError}
+                </span>
+              )}
             </div>
 
             {/* TITRE */}
