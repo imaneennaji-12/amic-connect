@@ -21,6 +21,7 @@ import {
   updateRegistration,
 } from "../../api/registrationsApi";
 import "./EventDetail.css";
+import "./ActivityPages.css";
 
 const STATUS_LABELS = {
   draft: "Brouillon",
