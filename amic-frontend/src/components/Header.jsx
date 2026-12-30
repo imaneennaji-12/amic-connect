@@ -99,10 +99,15 @@ export default function Header() {
       socket = new WebSocket(wsUrl);
 
       socket.onopen = () => {
+        if (stopped) {
+          socket.close();
+          return;
+        }
         reconnectDelay = 1000;
       };
 
       socket.onmessage = (event) => {
+        if (stopped) return;
         try {
           const notification = JSON.parse(event.data);
           if (notification.type !== "new_registration") return;
@@ -123,7 +128,9 @@ export default function Header() {
         }
       };
 
-      socket.onerror = () => socket.close();
+      socket.onerror = () => {
+        if (socket.readyState === WebSocket.OPEN) socket.close();
+      };
       socket.onclose = () => {
         if (stopped) return;
         reconnectTimer = setTimeout(connect, reconnectDelay);
@@ -135,7 +142,7 @@ export default function Header() {
     return () => {
       stopped = true;
       clearTimeout(reconnectTimer);
-      socket?.close();
+      if (socket?.readyState === WebSocket.OPEN) socket.close();
     };
   }, []);
   /* =========================================================

@@ -137,7 +137,13 @@ const eventSchema = z
 
     target_audience: z.string().optional(),
     language: z.string().default("fr"),
-    capacity_max: z.coerce.number().int().positive().optional(),
+    capacity_max: z.preprocess(
+      (value) =>
+        value === "" || value === null || value === undefined
+          ? undefined
+          : Number(value),
+      z.number().int().positive().optional(),
+    ),
 
     location: z.string().min(1, "Le lieu est obligatoire"),
     city: z.string().optional(),
@@ -338,6 +344,16 @@ export default function EventCreate() {
 
   const goPrevious = () => {
     if (currentStep > 0) setCurrentStep((s) => s - 1);
+  };
+
+  const onInvalid = (formErrors) => {
+    if (formErrors.program_items) {
+      setCurrentStep(1);
+    } else if (formErrors.speakers) {
+      setCurrentStep(2);
+    } else {
+      setCurrentStep(0);
+    }
   };
 
   const onSubmit = async (data) => {
@@ -687,6 +703,11 @@ export default function EventCreate() {
                     {...register("capacity_max")}
                     placeholder="Ex. 200"
                   />
+                  {errors.capacity_max && (
+                    <span className="form-error" role="alert">
+                      La capacité doit être un entier supérieur à zéro.
+                    </span>
+                  )}
                 </div>
               </div>
 
@@ -797,6 +818,11 @@ export default function EventCreate() {
                       {...register("payment_beneficiary")}
                       placeholder="Nom du bénéficiaire"
                     />
+                    {errors.payment_beneficiary && (
+                      <span className="form-error" role="alert">
+                        {errors.payment_beneficiary.message}
+                      </span>
+                    )}
                   </div>
 
                   {/* BANQUE + SWIFT */}
@@ -807,6 +833,11 @@ export default function EventCreate() {
                         {...register("payment_bank")}
                         placeholder="Ex. CFG"
                       />
+                      {errors.payment_bank && (
+                        <span className="form-error" role="alert">
+                          {errors.payment_bank.message}
+                        </span>
+                      )}
                     </div>
 
                     <div className="form-group">
@@ -825,6 +856,11 @@ export default function EventCreate() {
                       {...register("payment_rib")}
                       placeholder="Ex. 050 780 0100104770712001 39"
                     />
+                    {errors.payment_rib && (
+                      <span className="form-error" role="alert">
+                        {errors.payment_rib.message}
+                      </span>
+                    )}
                   </div>
 
                   {/* DATE LIMITE */}
@@ -901,6 +937,11 @@ export default function EventCreate() {
                       placeholder="Titre de la session"
                       className="program-input-title"
                     />
+                    {errors.program_items?.[index]?.title && (
+                      <span className="form-error" role="alert">
+                        {errors.program_items[index].title.message}
+                      </span>
+                    )}
                     <button
                       type="button"
                       onClick={() => programArray.remove(index)}
@@ -1196,7 +1237,7 @@ export default function EventCreate() {
               type="button"
               disabled={isSubmitting}
               className="btn-submit btn-submit-final"
-              onClick={handleSubmit(onSubmit)}
+              onClick={handleSubmit(onSubmit, onInvalid)}
             >
               <Check size={16} style={{ marginRight: 6 }} />
               {isSubmitting

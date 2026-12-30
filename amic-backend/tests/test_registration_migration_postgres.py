@@ -10,10 +10,10 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.exc import IntegrityError
 
 
-def test_registration_unique_constraint_migration_on_amic_copie():
+def test_registration_unique_constraint_migration_on_isolated_e2e_database():
     database_url = os.environ.get("DATABASE_URL")
     if not database_url or not database_url.startswith("postgresql"):
-        pytest.fail("Ce test exige DATABASE_URL PostgreSQL vers amic_copie; aucun fallback SQLite.")
+        pytest.fail("Ce test exige DATABASE_URL PostgreSQL vers amic_e2e ou amic_test; aucun fallback SQLite.")
 
     engine = create_engine(database_url)
     connection = engine.connect()
@@ -21,7 +21,9 @@ def test_registration_unique_constraint_migration_on_amic_copie():
     schema = f"phase2_migration_test_{uuid.uuid4().hex}"
     try:
         database = connection.execute(text("SELECT current_database()")).scalar_one()
-        assert database == "amic_copie", "Arrêt de sécurité: la base doit être amic_copie."
+        assert database in {"amic_e2e", "amic_test"}, (
+            "Arrêt de sécurité: seules les bases amic_e2e et amic_test sont autorisées."
+        )
 
         connection.execute(text(f'CREATE SCHEMA "{schema}"'))
         connection.execute(text(f'SET LOCAL search_path TO "{schema}"'))

@@ -34,9 +34,7 @@ const TABS = [
   { key: "intervenants", label: "Intervenants" },
   { key: "inscription", label: "Inscription" },
   { key: "participants", label: "Participants" },
-  { key: "statistiques", label: "Statistiques" },
   { key: "fiche", label: "Fiche" },
-  { key: "rapport", label: "Rapport" },
 ];
 
 export default function EventDetail() {
@@ -444,12 +442,6 @@ export default function EventDetail() {
           </>
         )}
 
-        {activeTab === "statistiques" && (
-          <p className="event-detail-empty">
-            Statistiques détaillées — bientôt disponible.
-          </p>
-        )}
-
         {activeTab === "fiche" && (
           <div className="event-detail-fiche">
             <p>
@@ -463,11 +455,6 @@ export default function EventDetail() {
           </div>
         )}
 
-        {activeTab === "rapport" && (
-          <p className="event-detail-empty">
-            Rapport post-événement — bientôt disponible.
-          </p>
-        )}
       </div>
     </div>
   );

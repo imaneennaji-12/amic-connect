@@ -20,14 +20,17 @@ from app.models.registration import Registration
 def postgres_registration_client():
     database_url = os.environ.get("DATABASE_URL")
     if not database_url or not database_url.startswith("postgresql"):
-        pytest.fail("Ce test exige DATABASE_URL PostgreSQL vers amic_copie; aucun fallback SQLite.")
+        pytest.fail("Ce test exige DATABASE_URL PostgreSQL vers amic_e2e ou amic_test; aucun fallback SQLite.")
 
     engine = create_engine(database_url, pool_size=8, max_overflow=0)
     with engine.connect() as connection:
         actual_database = connection.exec_driver_sql("SELECT current_database()").scalar_one()
-    if actual_database != "amic_copie":
+    if actual_database not in {"amic_e2e", "amic_test"}:
         engine.dispose()
-        pytest.fail(f"Arrêt de sécurité: base connectée inattendue ({actual_database}).")
+        pytest.fail(
+            "Arrêt de sécurité: base connectée inattendue "
+            f"({actual_database}); seules amic_e2e et amic_test sont autorisées."
+        )
 
     schema = f"phase2_registration_test_{uuid.uuid4().hex}"
     with engine.begin() as connection:

@@ -42,7 +42,6 @@ const TABS = [
   { key: "intervenants", label: "Intervenants" },
   { key: "inscription", label: "Inscription" },
   { key: "participants", label: "Participants" },
-  { key: "statistiques", label: "Statistiques" },
   { key: "fiche", label: "Fiche" },
 ];
 
@@ -850,20 +849,6 @@ export default function WebinarDetail() {
               </table>
             )}
           </>
-        )}
-
-        {/* ===================================================
-            STATISTIQUES
-        ================================================== */}
-
-        {activeTab === "statistiques" && (
-          <div className="webinar-detail-placeholder">
-            <FileText size={28} />
-
-            <strong>Statistiques du webinaire</strong>
-
-            <p>Les statistiques détaillées seront disponibles prochainement.</p>
-          </div>
         )}
 
         {/* ===================================================
