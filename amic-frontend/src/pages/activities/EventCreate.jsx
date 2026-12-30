@@ -25,6 +25,7 @@ import {
   downloadEventFiche,
 } from "../../api/eventsApi";
 import { validateCoverImage } from "../../utils/coverImage";
+import { getActivityApiErrorMessage } from "../../utils/activityApiError";
 import "./EventCreate.css";
 import "./ActivityPages.css";
 
@@ -405,9 +406,10 @@ export default function EventCreate() {
       }
     } catch (err) {
       setImageError(
-        typeof err.response?.data?.detail === "string"
-          ? err.response.data.detail
-          : "L’enregistrement a échoué. Vérifie l’image et réessaie.",
+        getActivityApiErrorMessage(
+          err,
+          "L’enregistrement a échoué. Vérifie les informations saisies et réessaie.",
+        ),
       );
       setCurrentStep(0);
       console.error(

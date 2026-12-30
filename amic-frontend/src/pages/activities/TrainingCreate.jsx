@@ -20,6 +20,7 @@ import {
   uploadTrainingImage,
 } from "../../api/trainingsApi";
 import { validateCoverImage } from "../../utils/coverImage";
+import { getActivityApiErrorMessage } from "../../utils/activityApiError";
 const STEPS = [
   { key: "general", label: "Informations générales" },
   { key: "program", label: "Programme" },
@@ -286,22 +287,14 @@ export default function TrainingCreate() {
     } catch (error) {
       console.error("Erreur enregistrement formation :", error);
 
-      const detail = error?.response?.data?.detail;
-      setImageError(
-        typeof detail === "string"
-          ? detail
-          : "L’enregistrement a échoué. Vérifie l’image et réessaie.",
+      const message = getActivityApiErrorMessage(
+        error,
+        "L’enregistrement a échoué. Vérifie les informations saisies et réessaie.",
       );
+      setImageError(message);
       setCurrentStep(0);
 
-      if (Array.isArray(detail)) {
-        alert(detail.map((item) => item.msg).join("\n"));
-      } else {
-        alert(
-          detail ||
-            "Une erreur est survenue lors de l'enregistrement de la formation.",
-        );
-      }
+      alert(message);
     }
   };
 

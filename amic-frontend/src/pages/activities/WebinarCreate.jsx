@@ -13,6 +13,7 @@ import {
   uploadWebinarImage,
 } from "../../api/webinarsApi";
 import { validateCoverImage } from "../../utils/coverImage";
+import { getActivityApiErrorMessage } from "../../utils/activityApiError";
 const STEPS = [
   { key: "general", label: "Informations générales" },
   { key: "access", label: "Accès au webinaire" },
@@ -464,21 +465,14 @@ export default function WebinarCreate() {
     } catch (error) {
       console.error("Erreur création webinaire :", error);
 
-      const detail = error?.response?.data?.detail;
-      setImageError(
-        typeof detail === "string"
-          ? detail
-          : "L’enregistrement a échoué. Vérifie l’image et réessaie.",
+      const message = getActivityApiErrorMessage(
+        error,
+        "L’enregistrement a échoué. Vérifie les informations saisies et réessaie.",
       );
+      setImageError(message);
       setCurrentStep(0);
 
-      if (Array.isArray(detail)) {
-        alert(detail.map((item) => item.msg).join("\n"));
-      } else {
-        alert(
-          detail || "Une erreur est survenue lors de la création du webinaire.",
-        );
-      }
+      alert(message);
     }
   };
 
