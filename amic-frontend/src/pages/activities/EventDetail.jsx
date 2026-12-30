@@ -454,7 +454,7 @@ export default function EventDetail() {
           <div className="event-detail-fiche">
             <p>
               Télécharge la fiche PDF de cet événement : image de couverture,
-              informations clés, intervenants, QR code d'inscription et zone de
+              informations clés, lien d'inscription cliquable et zone de
               signature.
             </p>
             <button className="btn-submit" onClick={handleDownloadFiche}>

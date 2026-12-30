@@ -65,51 +65,6 @@ POSTER_HEIGHT = 549
 
 
 # ============================================================
-# QR CODE
-# ============================================================
-
-try:
-    import qrcode
-
-    QRCODE_AVAILABLE = True
-
-except ImportError:
-    QRCODE_AVAILABLE = False
-
-
-def _build_qr_image(url: str) -> io.BytesIO:
-    """
-    Génère le QR code d'inscription.
-    """
-
-    qr = qrcode.QRCode(
-        version=None,
-        error_correction=qrcode.constants.ERROR_CORRECT_H,
-        box_size=8,
-        border=2,
-    )
-
-    qr.add_data(url)
-    qr.make(fit=True)
-
-    img = qr.make_image(
-        fill_color="#101828",
-        back_color="white",
-    )
-
-    buffer = io.BytesIO()
-
-    img.save(
-        buffer,
-        format="PNG",
-    )
-
-    buffer.seek(0)
-
-    return buffer
-
-
-# ============================================================
 # UTILITAIRES
 # ============================================================
 
@@ -867,105 +822,32 @@ def _draw_speakers(
             )
 
 
-# ============================================================
-# QR CODE
-# ============================================================
+def _draw_registration_link(c, url: str, x: float, y: float, width: float):
+    """Affiche un lien d'inscription lisible et cliquable."""
+    font_name = "Helvetica"
+    font_size = 10
+    c.setFillColor(AMIC_RED)
+    c.setFont("Helvetica-Bold", 10.5)
+    c.drawString(x, y + 20, "LIEN D'INSCRIPTION")
 
-def _draw_qr(
-    c,
-    url: str,
-    x: float,
-    y: float,
-    size: float,
-):
-    """
-    QR code avec cadre blanc et texte d'inscription.
-    """
+    c.setFillColor(TEXT_WHITE)
+    c.setFont(font_name, font_size)
+    if c.stringWidth(url, font_name, font_size) <= width:
+        lines = [url]
+    else:
+        base_url, token = url.rsplit("/", 1)
+        lines = [base_url + "/", token]
 
-    if not QRCODE_AVAILABLE:
-        return
+    line_y = y + 5
+    line_leading = 11
+    for index, line in enumerate(lines):
+        c.drawString(x, line_y - index * line_leading, line)
 
-    try:
-
-        qr_buffer = _build_qr_image(
-            url
-        )
-
-        qr_image = ImageReader(
-            qr_buffer
-        )
-
-        padding = 12
-        label_height = 34
-
-        box_x = (
-            x
-            - padding
-        )
-
-        box_y = (
-            y
-            - label_height
-        )
-
-        box_width = (
-            size
-            + padding * 2
-        )
-
-        box_height = (
-            size
-            + label_height
-            + padding
-        )
-
-        c.setFillColor(
-            AMIC_WHITE
-        )
-
-        c.roundRect(
-            box_x,
-            box_y,
-            box_width,
-            box_height,
-            9,
-            fill=1,
-            stroke=0,
-        )
-
-        c.drawImage(
-            qr_image,
-            x,
-            y,
-            width=size,
-            height=size,
-            preserveAspectRatio=True,
-            mask="auto",
-        )
-
-        c.setFillColor(
-            AMIC_DARK
-        )
-
-        c.setFont(
-            "Helvetica-Bold",
-            8,
-        )
-
-        c.drawCentredString(
-            x + size / 2,
-            y - 14,
-            "SCANNEZ POUR",
-        )
-
-        c.drawCentredString(
-            x + size / 2,
-            y - 25,
-            "VOUS INSCRIRE",
-        )
-
-    except Exception:
-        pass
+    c.linkURL(
+        url,
+        (x, line_y - (len(lines) - 1) * line_leading - 2, x + width, y + 17),
+        relative=0,
+    )
 
 
 # ============================================================
@@ -1417,21 +1299,7 @@ def build_training_sheet_pdf(
     )
 
     # ========================================================
-    # 14. FORMATEURS
-    # ========================================================
-
-    if training.speakers:
-
-        _draw_speakers(
-            c,
-            training.speakers,
-            690,
-            53,
-            120,
-        )
-
-    # ========================================================
-    # 15. QR CODE
+    # 14. LIEN D'INSCRIPTION
     # ========================================================
 
     registration_url = (
@@ -1440,12 +1308,12 @@ def build_training_sheet_pdf(
         f"{training.public_token}"
     )
 
-    _draw_qr(
+    _draw_registration_link(
         c,
         registration_url,
-        885,
-        30,
-        72,
+        690,
+        18,
+        290,
     )
 
     # ========================================================

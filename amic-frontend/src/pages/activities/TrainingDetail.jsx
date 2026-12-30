@@ -753,7 +753,7 @@ export default function TrainingDetail() {
           <div className="training-detail-fiche">
             <p>
               Télécharge la fiche PDF de cette formation : image de couverture,
-              informations clés, intervenants et QR code d'inscription.
+              informations clés et lien d'inscription cliquable.
             </p>
             <button
               className="btn-submit"

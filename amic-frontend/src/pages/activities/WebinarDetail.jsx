@@ -878,8 +878,7 @@ export default function WebinarDetail() {
 
             <p>
               Téléchargez la fiche PDF du webinaire avec les informations, les
-              intervenants, l'agenda, le lien de participation et le QR code
-              d'inscription.
+              intervenants, l'agenda et le lien de participation.
             </p>
 
             <button

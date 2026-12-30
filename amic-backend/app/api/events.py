@@ -171,7 +171,7 @@ def get_event(
  
 # ---------------------------------------------------------------------------
 # Endpoint PUBLIC (sans authentification) : utilisé par la page d'inscription
-# accessible via le lien ou le QR code partagés après création de l'événement.
+# accessible via le lien partagé après création de l'événement.
 # IMPORTANT : mets cette route dans un routeur SANS Depends(get_current_admin),
 # ou colle-la dans events.py mais sans la dépendance current_admin (comme ici).
 # ---------------------------------------------------------------------------
