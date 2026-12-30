@@ -28,6 +28,7 @@ import {
 } from "../../api/registrationsApi";
 
 import "./WebinarDetail.css";
+import "./ActivityPages.css";
 
 const STATUS_LABELS = {
   draft: "Brouillon",
