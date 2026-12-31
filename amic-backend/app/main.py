@@ -1,7 +1,9 @@
 import logging
+from pathlib import Path
 
 from fastapi import FastAPI, Depends, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from app.database.database import test_database_connection
@@ -32,6 +34,7 @@ app = FastAPI(
 )
 
 logger = logging.getLogger(__name__)
+FRONTEND_DIST = Path(__file__).resolve().parent.parent / "frontend-dist"
 
 app.state.limiter = limiter
 app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
@@ -58,6 +61,9 @@ app.include_router(webinar_sheet.router)
 
 @app.get("/")
 def root():
+    frontend_index = FRONTEND_DIST / "index.html"
+    if frontend_index.is_file():
+        return FileResponse(frontend_index)
     return {"message": "Bienvenue sur l'API AMIC"}
 
 
@@ -159,3 +165,23 @@ async def websocket_notifications(
 
     except Exception:
         notification_manager.disconnect(websocket)
+
+
+@app.get("/{path:path}", include_in_schema=False)
+def frontend_fallback(path: str):
+    """Serve built React assets and let React Router handle deep links."""
+    frontend_index = FRONTEND_DIST / "index.html"
+    if not frontend_index.is_file():
+        raise HTTPException(status_code=404, detail="Not Found")
+
+    if path.startswith(("api/", "uploads/")):
+        raise HTTPException(status_code=404, detail="Not Found")
+
+    frontend_root = FRONTEND_DIST.resolve()
+    requested_file = (frontend_root / path).resolve()
+    if requested_file != frontend_root and frontend_root not in requested_file.parents:
+        raise HTTPException(status_code=404, detail="Not Found")
+
+    if requested_file.is_file():
+        return FileResponse(requested_file)
+    return FileResponse(frontend_index)

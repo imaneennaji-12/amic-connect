@@ -1,0 +1,4 @@
+amic-connect-amic.spaincentral.cloudapp.azure.com {
+	encode zstd gzip
+	reverse_proxy app:8000
+}

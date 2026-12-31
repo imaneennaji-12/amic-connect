@@ -1,0 +1,113 @@
+name: amic-prod
+
+services:
+  db:
+    image: postgres:16
+    container_name: amic-postgres-prod
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB in /opt/amic-connect/.env}
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER in /opt/amic-connect/.env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in /opt/amic-connect/.env}
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    networks:
+      - data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.prod
+      args:
+        VITE_API_URL: https://amic-connect-amic.spaincentral.cloudapp.azure.com
+    container_name: amic-app-prod
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:?Set POSTGRES_USER in /opt/amic-connect/.env}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in /opt/amic-connect/.env}@db:5432/${POSTGRES_DB:?Set POSTGRES_DB in /opt/amic-connect/.env}
+      SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY in /opt/amic-connect/.env}
+      ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-60}
+      BREVO_API_KEY: ${BREVO_API_KEY:-}
+      BREVO_SENDER_EMAIL: ${BREVO_SENDER_EMAIL:-}
+      BREVO_SENDER_NAME: ${BREVO_SENDER_NAME:-AMIC}
+      CORS_ORIGINS: https://amic-connect-amic.spaincentral.cloudapp.azure.com
+      PUBLIC_APP_URL: https://amic-connect-amic.spaincentral.cloudapp.azure.com
+      COOKIE_SECURE: "true"
+    command:
+      - sh
+      - -c
+      - >-
+        alembic upgrade head &&
+        exec uvicorn app.main:app --host 0.0.0.0 --port 8000
+        --proxy-headers --forwarded-allow-ips=172.29.254.2
+    expose:
+      - "8000"
+    volumes:
+      - uploads_data:/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      proxy:
+        ipv4_address: 172.29.254.3
+        gw_priority: 1
+      data:
+        ipv4_address: 172.29.253.3
+        gw_priority: 0
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3).read()
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: amic-caddy-prod
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      app:
+        condition: service_healthy
+    networks:
+      proxy:
+        ipv4_address: 172.29.254.2
+
+volumes:
+  # Reuses the existing VM database volume and preserves it across deploys.
+  db_data:
+    name: amic-connect-demo_postgres_data
+  uploads_data:
+    name: amic-prod_uploads_data
+  caddy_data:
+    name: amic-prod_caddy_data
+  caddy_config:
+    name: amic-prod_caddy_config
+
+networks:
+  proxy:
+    name: amic-prod-proxy
+    ipam:
+      config:
+        - subnet: 172.29.254.0/24
+  data:
+    name: amic-prod-data
+    ipam:
+      config:
+        - subnet: 172.29.253.0/24
+    internal: true
