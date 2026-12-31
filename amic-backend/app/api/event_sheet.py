@@ -1323,7 +1323,7 @@ def build_event_sheet_pdf(
     # ========================================================
 
     registration_url = (
-        "https://app.amic.org.ma/"
+        f"{os.environ.get('PUBLIC_APP_URL', 'https://app.amic.org.ma').rstrip('/')}/"
         "inscription/evenement/"
         f"{event.public_token}"
     )

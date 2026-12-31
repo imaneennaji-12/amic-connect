@@ -565,7 +565,7 @@ def _draw_registration_footer(c, webinar):
     c.drawString(x + 8 * mm, y + height - 7 * mm, "INSCRIPTION")
 
     registration_url = (
-        "https://app.amic.org.ma/inscription/webinaire/"
+        f"{os.environ.get('PUBLIC_APP_URL', 'https://app.amic.org.ma').rstrip('/')}/inscription/webinaire/"
         f"{webinar.public_token}"
     )
 
